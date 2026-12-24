@@ -6,6 +6,7 @@ import { ResourceError } from './components/admin/AdminPage';
 import { AdminLoginPage } from './components/admin/AdminLoginPage';
 import { useAdminSession } from './hooks/useAdminSession';
 import { CommandPalette } from './components/layout/CommandPalette';
+const LiveCommandPalette = lazy(() => import('./components/layout/LiveCommandPalette').then(module => ({default:module.LiveCommandPalette})));
 import { Sidebar } from './components/layout/Sidebar';
 import { Topbar } from './components/layout/Topbar';
 import { ToastContainer } from './components/ui/ToastContainer';
@@ -35,7 +36,7 @@ import { ReviewsSupportPage } from './pages/ReviewsSupportPage';
 import { SettingsPage } from './pages/SettingsPage';
 
 function AdminWorkspace() {
-  const { activePage, dataMode, setActivePage } = useAdmin();
+  const { activePage, dataMode, setActivePage,liveTarget } = useAdmin();
   const access = useAdminAccess();
   useEffect(() => {
     if (dataMode === 'live' && !access.loading && !access.error && access.scope && !canOpenPage(access.scope, activePage)) setActivePage(firstPage(access.scope));
@@ -46,13 +47,13 @@ function AdminWorkspace() {
       if (access.loading) return <p role="status">Đang đọc quyền quản trị…</p>;
       if (access.error) return <ResourceError error={access.error} reload={access.retry} />;
       if (!canOpenPage(access.scope, activePage)) return <p role="status">Đang mở màn hình phù hợp với quyền của bạn…</p>;
-      if (activePage === 'products') return <LiveProductsPage />;
+      if (activePage === 'products') return <LiveProductsPage key={liveTarget?.page==='products'?liveTarget.id:''} />;
       if (activePage === 'categories') return <LiveCategoriesPage />;
       if (activePage === 'inventory') return <LiveInventoryPage />;
       if (activePage === 'promotions') return <LivePromotionsPage />;
       if (activePage === 'settings') return <LiveSettingsPage />;
       if (activePage === 'reviews_support') return <LiveReviewsPage />;
-      if (activePage === 'customers') return <LiveCustomersPage />;
+      if (activePage === 'customers') return <LiveCustomersPage key={liveTarget?.page==='customers'?liveTarget.id:''} />;
       if (activePage === 'app_storefront') return <LiveStorefrontPage />;
       if (activePage === 'overview' || activePage === 'analytics') return <LiveReportingPage section={activePage} />;
       if (activePage === 'orders') return <LiveOrdersPage />;
@@ -97,6 +98,7 @@ function AdminWorkspace() {
         <main className="admin-content"><Suspense fallback={<p role="status">Đang tải màn quản trị…</p>}>{renderPage()}</Suspense></main>
       </div>
       {dataMode === 'demo' && <CommandPalette />}
+      {dataMode === 'live' && <Suspense fallback={null}><LiveCommandPalette /></Suspense>}
       <ToastContainer />
     </div>
   );

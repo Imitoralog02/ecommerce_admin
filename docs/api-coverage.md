@@ -5,19 +5,19 @@ liệu mẫu vẫn phục vụ bản thiết kế riêng. Không dùng dữ li�
 
 | Màn hình | Đã nối API thật |
 | --- | --- |
-| Sản phẩm | Tạo nháp/sửa/mở bán, upload ảnh công khai có xác nhận, gallery 1–8 ảnh và thứ tự, lưu trữ/khôi phục. |
+| Sản phẩm | Bảng/lưới, tồn/biến thể/số đã giao thật, sắp xếp, xuất CSV, chọn nhiều mở bán/ẩn; tạo nháp/sửa/mở bán, upload ảnh công khai có xác nhận, gallery 1–8 ảnh và thứ tự, lưu trữ/khôi phục. |
 | Danh mục | CRUD độc lập, danh mục cha, thứ tự, hiển thị; backend chống vòng lặp và xóa nhóm còn được dùng. |
-| Kho | Kho mặc định/kho bổ sung, khả dụng/đang giữ, nhập/giảm/chuyển kho có xác nhận và UUID phục hồi, nhật ký; biến thể/tổng tồn/cảnh báo giữ nguyên. |
+| Kho | Bảng phân bổ sản phẩm theo các kho thực tế; tìm/lọc sắp hết/hết trên toàn dữ liệu, CSV. Tìm tên/mã hàng/size/màu trên toàn bộ biến thể của kho đang chọn; lọc có hàng giữ/hết khả dụng, phân trang và thống kê từ server; nhập/giảm/chuyển kho có xác nhận và UUID phục hồi, nhật ký. |
 | Voucher/flash sale | Tạo, bật/tắt, sửa nháp, lưu trữ; backend từ chối sửa mã đã gắn đơn hoặc sale đã cấp suất. |
-| Đơn | Tạo đơn COD từ báo giá server, chọn khách/sản phẩm/size/màu, giữ nguyên cart khách; phân trang/chi tiết, timeline, COD, vận đơn/ETA và ghi chú. |
+| Đơn | Tab đếm, ngày UTC, chọn nhiều xử lý có COD từng dòng, CSV toàn bộ kết quả và phiếu in nội bộ. Tìm mã đơn/người nhận/điện thoại/vận đơn và lọc trạng thái trên toàn bộ dữ liệu; phân trang/thống kê từ server; tạo COD từ báo giá, chi tiết, timeline, biên nhận, vận đơn/ETA và ghi chú. |
 | Đổi trả | Chi tiết, ảnh riêng tư, lịch sử, bước xử lý và ghi nhận hoàn tiền/gửi đổi đã thực hiện. |
-| Khách hàng | Danh bạ tài khoản đăng ký, gồm người chưa có đơn; tìm tên/email/phân trang; OWNER sửa hồ sơ/ghi chú, khóa/mở. |
+| Khách hàng | Danh bạ tài khoản đăng ký, gồm người chưa có đơn; tìm tên/email/điện thoại/mã, nhóm và phân trang từ server; thống kê COD/lịch sử đơn. OWNER sửa hồ sơ/ghi chú, khóa/mở, phân hạng và tặng điểm có audit/receipt khôi phục. |
 | Nhân viên | OWNER cấp quyền cho tài khoản đăng ký sẵn; OWNER/OPERATIONS/CATALOG/SUPPORT, khóa/thu hồi về khách hàng; bảo vệ chủ quản trị. |
 | Nội dung app | Banner có lịch/đích trong app, kho ảnh công khai, thông tin hỗ trợ; app Flutter đọc nội dung thật. |
 | Thông báo trong app | Tạo nháp có nhóm nhận, xác nhận gửi vào inbox, chống gửi trùng, hủy nháp, đếm mục đã đọc. Chưa gửi push điện thoại. |
 | Đánh giá | Đọc toàn bộ/lọc/trang, PUBLISHED/PENDING/HIDDEN với lý do, trả lời/gỡ trả lời; ảnh quản trị riêng tư. |
 | Hỗ trợ | Danh sách ticket, hội thoại, trả lời UUID, trạng thái/ưu tiên, ảnh riêng tư; app có tạo/xem/nhắn ticket và gửi ảnh thật. |
-| Báo cáo | Tổng quan dữ liệu; thêm report server theo ngày UTC cho biên nhận COD hợp lệ và hoàn tiền đã ghi nhận. |
+| Báo cáo | API workspace theo khoảng ngày UTC, so sánh kỳ trước, biểu đồ ngày có zero-fill, COD có biên nhận hợp lệ, nguồn đơn, top sản phẩm/ngành hàng/khu vực. Hoàn tiền từ report riêng. |
 | Cài đặt | Hồ sơ/hộp thư cá nhân, nhân viên, nhật ký tài khoản/catalog/hỗ trợ. |
 
 Đặc tả backend: `ecommerce_be/docs/admin-platform-api.md`. Response JDBC giữ tên
@@ -51,30 +51,23 @@ snake_case; request camelCase; adapter `src/api/adminPlatform.ts` mô tả các 
 ## Chưa triển khai
 
 - Push FCM/APNs và hẹn giờ gửi; người dùng chọn ưu tiên thông báo trong app.
-- Loyalty/hội viên và editor nội dung outfit.
+- Tự tích/đổi điểm, phân hạng theo chi tiêu, dự báo rời bỏ và editor outfit. Hạng/điểm quản trị thủ công đã có.
 - Telemetry truy cập/funnel, giá vốn, lợi nhuận, đối soát ngân hàng.
 - Cổng thanh toán/webhook, hãng vận chuyển, tự hoàn tiền/restock/tạo đơn đổi.
 - Chat thời gian thực/AI stylist và SLA hỗ trợ. Ticket hiện tải lại để đọc mới.
 
-## Kiểm chứng và đăng nhập hiện tại
+## Kiểm chứng và runtime hiện tại
 
-83 kiểm thử React/API/workflow, TypeScript/lint/build đạt sau khi thêm trang
-login NÉORA riêng. Khi chưa đăng nhập, App không mount sidebar/workspace, kể cả
-khi trình duyệt từng lưu chế độ mẫu. Đăng nhập thành công chọn API thật và trang
-tổng quan phù hợp quyền; logout/401 quay về login. Form có hiện/ẩn mật khẩu,
-trạng thái chờ/lỗi, gợi ý Caps Lock; bố cục desktop/mobile và sáng/tối. Quên mật
-khẩu tiếp tục gọi Auth request/confirm, không lưu secret hoặc tự đăng nhập.
+101 ca React/workflow, TypeScript, ESLint và build sản xuất đạt. 32 ca PostgreSQL
+đích trên database dùng một lần đạt, không skip: báo cáo/zero-fill/COD, bộ lọc
+toàn dữ liệu, kho/giữ, banner/thứ tự, phạm vi quyền và retry điểm đồng thời.
 
-Người dùng đã tự đặt lại mật khẩu OWNER và đăng nhập. Main Android API35 đã đạt
-luồng checkout/COD/review/đổi trả/ghi nhận hoàn tiền/hỗ trợ/inbox; OWNER xem ảnh
-ticket riêng tư, tạo danh mục ẩn và voucher/flash sale nháp. Đơn COD QA do admin
-tạo đã hủy, COD VOID, trả giữ hàng đúng. Dữ liệu cũ được đối chiếu backup và kiểm
-tra toàn vẹn, QA đã ẩn. Xem MAIN_ACCEPTANCE_REPORT.md ở dự án Flutter để biết
-chi tiết và những thao tác quản trị main còn chưa chạy.
+Auth8081/Catalog8082/Order8084/Customer8086 dùng JAR đã kiểm tra; Gateway8080,
+Cart8083 và Notification8085 giữ tiến trình cũ. Bảy dịch vụ UP; Auth V8 đã tạo
+bảng thành viên sau bản sao lưu kiểm tra được. Quyền/enabled/security_version
+các tài khoản được đối chiếu không đổi. Không seed hoặc ghi nghiệp vụ chính.
 
-Runtime đang dùng bootRun main8080–8086, admin http://localhost:5173. Catalog
-V10/V11, Order V7 đã triển khai trước đó; không migration mới cho trang login.
-216 backend/417 Flutter là kết quả suite lịch sử; không chạy lại vì thay đổi
-chỉ ở React. SMTP phát triển dùng Mailpit localhost:8025, chưa gửi Gmail thật.
-20 ca Auth/OWNER/reset trên DB disposable và11 ca báo cáo Order/Customer đã đạt
-ở đợt trước;8 nhóm HTTP E2E môi trường riêng vẫn là bằng chứng riêng.
+Admin http://localhost:5173 trả200; các API workspace từ chối truy cập ẩn danh.
+Trình duyệt hiện ở màn đăng nhập nên chưa nghiệm thu lại các màn live bằng phiên
+OWNER. Kiểm chứng ghi nghiệp vụ dựa vào fixture và database thử nghiệm riêng.
+Xem [phạm vi đồng bộ với mẫu](demo-parity.md) để biết các nguồn số liệu chưa có.

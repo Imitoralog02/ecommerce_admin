@@ -5,9 +5,11 @@ import { formatCompactVND, formatVND } from '../../utils/format';
 export function RevenueOrdersChart({
   data,
   metric,
+  revenueLabel = 'Doanh thu',
 }: {
   data: RevenueSeriesPoint[];
   metric: 'revenue' | 'orders';
+  revenueLabel?: string;
 }) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
@@ -21,7 +23,7 @@ export function RevenueOrdersChart({
   const plotH = height - padTop - padBottom;
 
   const primaryVals = data.map((d) => (metric === 'revenue' ? d.revenue : d.orders));
-  const prevVals = data.map((d) => (metric === 'revenue' ? d.prevRevenue : Math.round(d.orders * 0.82)));
+  const prevVals = data.map((d) => (metric === 'revenue' ? d.prevRevenue : d.prevOrders ?? Math.round(d.orders * 0.82)));
   const maxVal = Math.max(...primaryVals, ...prevVals, 1) * 1.12;
 
   const getX = (i: number) =>
@@ -180,7 +182,7 @@ export function RevenueOrdersChart({
             Mốc: {hoveredPoint.label}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-            <span style={{ color: 'var(--text-muted)' }}>Doanh thu:</span>
+            <span style={{ color: 'var(--text-muted)' }}>{revenueLabel}:</span>
             <span className="tabular" style={{ fontWeight: 700, color: 'var(--brand-text)' }}>
               {formatVND(hoveredPoint.revenue)}
             </span>

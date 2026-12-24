@@ -119,6 +119,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [liveTarget,setLiveTarget] = useState<{page:'products'|'customers'|'orders'|'promotions'|'app_storefront';id:string}|null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -749,6 +750,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         setCommandOpen,
         selectedOrderId,
         setSelectedOrderId,
+        liveTarget,
+        setLiveTarget,
         openOrderInOrdersPage,
         ...state,
         toasts,

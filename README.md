@@ -1,76 +1,57 @@
-# NÉORA Admin UI
+# NÉORA Admin
 
-React 19 + TypeScript + Vite. Project started as a VelaCart UI prototype backed by `src/data/mockData.ts` and `localStorage`. The app opens a dedicated NÉORA login page when signed out. After authentication, it has two explicit data modes in the top bar:
+React 19, TypeScript và Vite. Mở http://localhost:5173 và đăng nhập bằng tài
+khoản ADMIN hiện có. Sau đăng nhập, **API thật** dùng dữ liệu cửa hàng; **Dữ liệu
+mẫu** giữ bản thiết kế VelaCart riêng trong trình duyệt. Không dùng dữ liệu mẫu
+để thay thế kết quả API lỗi.
 
-- **API thật** (default): uses the existing NÉORA admin APIs for products, variants/stock, promotions/flash sales, order/COD, returns and the current admin profile. It never displays sample data as backend data.
-- **Dữ liệu mẫu**: preserves the original VelaCart prototype. Changes in this mode remain in the browser only.
+## Không gian quản trị
 
-## Admin login
+- Tổng quan và phân tích: KPI, COD thực thu, so sánh kỳ trước, biểu đồ và báo cáo
+  theo ngày UTC; nguồn đơn, sản phẩm/ngành hàng/khu vực và đơn gần đây.
+- Đơn hàng: tìm/lọc toàn bộ dữ liệu trước phân trang, tab trạng thái, tạo COD
+  từ báo giá server, chi tiết/timeline/ghi chú/biên nhận, xử lý nhiều đơn với
+  thông tin riêng từng đơn, CSV và phiếu in nội bộ.
+- Sản phẩm: bảng/lưới, ảnh thật, danh mục/giá/biến thể, tồn khả dụng và số đã
+  giao; tìm/sắp xếp, mở bán/ẩn nhiều, lưu trữ/khôi phục và thư viện ảnh.
+- Kho: bảng phân bổ sản phẩm theo các kho thực tế, tìm/lọc toàn dữ liệu,
+  đối soát từng kho, nhập/giảm/chuyển kho có xác nhận, giữ hàng và nhật ký.
+- CRM: danh bạ tài khoản đăng ký kể cả chưa mua, nhóm khách, hồ sơ/ghi chú/
+  khóa, thống kê COD/lịch sử đơn; phân hạng và điểm tri ân quản trị có lịch sử.
+- Danh mục, voucher/flash sale, banner và thông báo trong app, đánh giá/ticket,
+  hồ sơ/cấu hình cửa hàng/nhân viên/audit đều có API thật và bố cục theo mẫu.
+- Thanh công cụ có Ctrl+K tìm dữ liệu theo quyền, mở bản ghi và tạo nhanh;
+  thông báo thật của tài khoản đang đăng nhập.
 
-Open the Vite URL (currently http://localhost:5173). Signed-out sessions see the
-responsive NÉORA login page; sidebar and business screens mount after login.
-Use an existing ADMIN account. Successful login selects API mode and opens the
-overview or the first page permitted by the account scope. Logout or an expired
-session returns to login. The sample workspace is available after sign-in.
+OWNER toàn quyền; OPERATIONS quản lý đơn/đổi trả/báo cáo; CATALOG quản lý sản
+phẩm/kho/nội dung/flash sale; SUPPORT đọc đơn/khách và xử lý hỗ trợ/ưu đãi/thông
+báo. Server tiếp tục kiểm tra quyền và hiệu lực phiên cho từng yêu cầu.
 
-Show/hide password, loading/errors, light/dark theme and Quên mật khẩu use the
-existing Auth APIs. Passwords/codes are not saved by the app. For local recovery,
-the configured development SMTP uses Mailpit; do not assume Gmail delivery.
+## Phạm vi và quy tắc
 
-Current API coverage is maintained in [docs/api-coverage.md](docs/api-coverage.md).
-Older integration checkpoints below do not replace that coverage report.
+Giữ **COD, vận chuyển thủ công, thông báo trong app** theo lựa chọn người dùng.
+Giao thành công yêu cầu số COD chính xác và mã biên nhận; trạng thái đã giao
+không tự có nghĩa đã thu tiền. Phiếu in dùng đóng gói/giao nhận, không phải hóa
+đơn điện tử. Điểm tri ân chưa có giá trị tiền hoặc tự đổi ưu đãi.
 
-## Run locally
+Chỉ tải nhiều trang khi người quản trị chủ động xuất CSV. Ảnh hỗ trợ/đổi trả
+giữ riêng tư. Tạo đơn, điều chỉnh kho và ghi điểm dùng mã yêu cầu chống lặp;
+receipt thành viên có thể khôi phục sau đóng/mở hồ sơ. Logout/401 tháo dữ liệu
+riêng tư và quay về login; không tự đăng nhập lại bằng thông tin lưu sẵn.
 
-Start the services in `../ecommerce_be` according to its README, including the API Gateway on port 8080. Then:
+Chi tiết: [phạm vi API](docs/api-coverage.md), [đồng bộ với bản mẫu](docs/demo-parity.md),
+[quản lý đổi trả](docs/returns-integration.md). Telemetry thiết bị/lượt truy cập,
+funnel, giá vốn/lợi nhuận, cổng tiền/hãng vận chuyển và push điện thoại chưa nối.
 
-```powershell
-npm install
-npm run dev
-```
+## Phát triển và kiểm tra
 
-Vite proxies `/api/v1` to `http://localhost:8080`. For a production build served from another origin, set `VITE_API_BASE_URL` to the gateway's full `/api/v1` URL before `npm run build`. The backend gateway currently permits cross-origin browser requests.
+Chạy npm install khi chuẩn bị môi trường, npm run dev để khởi chạy Vite.
+Gateway /api/v1 đi qua cấu hình proxy trong vite.config.ts.
 
-The order admin endpoint was added to `../ecommerce_be` by `integration/install-admin-orders.ps1`. Restart **order-service** and **gateway-service** after this code change; running JVM processes will otherwise return 404 for `/api/v1/admin/orders`. The staged controller is in `integration/backend/AdminOrderController.java` for review. The endpoint requires an ADMIN JWT, returns 20 orders per page, excludes `ABANDONED` markers, and does not expose internal order fingerprints.
+Các lệnh kiểm tra: npm test, npm run lint, npm run build.
+Backend ở ../ecommerce_be; API workspace nằm trong Auth/Catalog/Order/Customer.
+Auth V8 chỉ thêm bảng thành viên và lịch sử, không chuyển đổi dữ liệu khách cũ.
 
-The auth-service also has an opt-in one-time bootstrap (`integration/backend/AdminBootstrap.java`). For local development, add `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD` (8–72 characters) to `../ecommerce_be/.env`, then restart **auth-service**. It creates a new ADMIN account if the email is unused. It does not promote an existing CUSTOMER account or reset an existing ADMIN password. Remove the bootstrap password from `.env` after the account has been created. Do not commit `.env`.
-
-## Backend match
-
-| UI in API mode | Backend contract | State |
-|---|---|---|
-| Products | GET/POST `/admin/products`, GET/PUT `/admin/products/{id}` | Draft creation, full edit, active/featured flags; no delete endpoint |
-| Categories | GET `/categories` | Derived from active products; no standalone CRUD |
-| Inventory | `/admin/products/{id}/variants`, `/variants/active`, `/stock-adjustments`, `/stock-movements` | Size/color variants, signed idempotent adjustments and ledger paging |
-| Promotions | GET/POST `/admin/promotions`, PATCH `/{code}/active` | Create disabled, list conditions/limits/usage, enable/disable |
-| Flash sale | GET/POST `/admin/flash-sales`, PATCH `/{id}/active` | Multiple offers/quota/dates, create disabled and confirm activation |
-| Orders / COD | `/admin/orders`, `/orders/{id}/fulfillment`, `/events`, `/payment` | Actual detail/history/receipt; delivered requires exact collected amount and reference |
-| Returns | `/admin/returns` plus detail/status/images | Existing private-evidence/manual-processing integration retained |
-| Admin profile / inbox | GET/PUT `/me`, GET `/notifications`, PATCH `/{id}/read` | Own name/phone and own notifications only |
-| Reviews | GET `/products/{id}/reviews`, public consented photos | Real counts/filter/pages; moderation/replies unsupported |
-| Overview / reports / customers | Derived from existing admin orders/products/returns | Actual source data; not a complete user directory or accounting/funnel API |
-| Banners/push, staff, support/moderation, advanced CRM | Missing backend contracts | Unavailable in API mode; original sample UI retained |
-
-The backend uses NÉORA product DTOs (`title`, `pieceNumber`, `category`, `availableSizes`, `colorNames`) and an inventory collection per size/color. The sample UI uses VelaCart fields (`name`, `sku`, `categoryId`, stock by warehouse). Live forms use the backend contracts directly; sample warehouse/tier/loyalty fields are not sent to the server. Public registration still always creates `CUSTOMER`; role selection is never exposed in the browser.
-
-Backend order statuses are `PENDING`, `CONFIRMED`, `PROCESSING`, `SHIPPED`, `DELIVERED`, `CANCELLED`, `ABANDONED`. Fulfillment advances only `CONFIRMED → PROCESSING → SHIPPED → DELIVERED`; `SHIPPED` requires a tracking number. The sample order-level refund actions remain local. Real returns use separate case IDs and the new live Returns page; electronic payment, manual order and order-note actions remain unconnected. The live delivery form now sends exact COD collection amount/reference with explicit confirmation.
-
-## Checks
-
-```powershell
-npm run build
-npm run lint
-npm test
-```
-
-Backend compilation: `./gradlew.bat :order-service:compileJava :gateway-service:compileJava` in `../ecommerce_be`.
-
-## Return management
-
-Open **API thật → Đổi trả & Hoàn tiền** with an existing ADMIN account. See [returns integration](docs/returns-integration.md) for case processing, private evidence and refund recording. This records already completed external refunds; it does not initiate bank transfers, carrier pickup or inventory changes.
-
-Verification: 48 API/workflow/component tests, TypeScript, lint and production build pass. Browser check reached the real live menu and sign-in page; authenticated updates were tested with fixtures, without changing existing customer cases.
-
-## Complete API coverage
-
-See [API coverage and remaining backend gaps](docs/api-coverage.md) for supported operations, stock retry rules, flash-sale quota limits, reporting scope and missing APIs. Positive writes were tested with fixtures; local proxy checks are read-only. No existing business records were changed to verify this integration.
+Đợt nâng cấp này: 101 ca React và 32 ca PostgreSQL tích hợp trên database thử
+nghiệm riêng. Kiểm tra ghi dữ liệu dùng fixture; không tạo đơn, nhập kho, cộng
+điểm hoặc gửi thông báo vào dữ liệu chính để nghiệm thu.

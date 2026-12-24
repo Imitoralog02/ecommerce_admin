@@ -299,6 +299,7 @@ export interface ToastItem {
 }
 
 export interface RevenueSeriesPoint {
+  prevOrders?: number;
   label: string;
   revenue: number;
   prevRevenue: number;

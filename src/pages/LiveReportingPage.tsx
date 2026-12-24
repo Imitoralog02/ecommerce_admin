@@ -1,23 +1,9 @@
-import { FinancialReport } from '../components/admin/FinancialReport';
-import { useCallback, useState } from 'react';
-import { allAdminOrders } from '../api/adminOrders';
-import { listManagedProducts } from '../api/adminManagement';
-import { listAdminReturns } from '../api/adminReturns';
-import { AdminPage, ResourceError } from '../components/admin/AdminPage';
-import { useAdminResource } from '../hooks/useAdminResource';
-import { formatDateTime, formatVND } from '../utils/format';
+import { AdminPage } from '../components/admin/AdminPage';
+import { BusinessDashboard } from '../components/admin/BusinessDashboard';
 
-function Reporting({ token, section }: { token: string; section: 'overview' | 'analytics' | 'customers' }) {
-  const load = useCallback(async (signal: AbortSignal) => { const [orders, products, returns] = await Promise.all([allAdminOrders(token, signal), listManagedProducts(token, signal), listAdminReturns(token, 0, signal)]); return { orders, products, returns, fetchedAt: new Date().toISOString() }; }, [token]);
-  const { result, reload } = useAdminResource(load); const [query, setQuery] = useState('');
-  if (result.state === 'loading') return <p role="status">Đang đọc các trang dữ liệu thật…</p>; if (result.state === 'error') return <ResourceError error={result.error} reload={reload} />;
-  const { orders, products, returns } = result.data;
-  const statusCounts = new Map<string, number>(); for (const o of orders) statusCounts.set(o.order.status, (statusCounts.get(o.order.status) ?? 0) + 1);
-  const customers = new Map<string, typeof orders>(); for (const o of orders) { const group = customers.get(o.userId) ?? []; group.push(o); customers.set(o.userId, group); }
-  const title = section === 'customers' ? 'Tài khoản có đơn hàng' : 'Tổng quan dữ liệu backend';
-  return <><div className="admin-toolbar"><h2>{title}</h2><button className="btn btn-secondary" onClick={reload}>Làm mới báo cáo</button></div><p className="return-muted">Đọc lúc {formatDateTime(result.data.fetchedAt)}. Dữ liệu thay đổi trong khi phân trang có thể cần tải lại; đây không phải snapshot kế toán.</p>
-    {section !== 'customers' && <><div className="admin-cards">{[['Tổng đơn hiện có', orders.length], ['Sản phẩm mở bán', products.filter(p => p.active).length], ['Yêu cầu đổi trả', returns.totalElements], ['Tài khoản có đơn', customers.size]].map(([label, value]) => <article className="card admin-card" key={label}><h3>{label}</h3><p className="admin-metric">{value}</p></article>)}</div><div className="card admin-card"><h3>Giá trị tiền hàng theo đơn đã giao</h3><p className="admin-metric">{formatVND(orders.filter(o => o.order.status === 'DELIVERED').reduce((sum, o) => sum + o.order.total, 0))}</p><p>Đây là giá trị đơn, không khẳng định doanh thu đã đối soát. Kiểm tra biên nhận COD trong chi tiết đơn; hoàn tiền không tự trừ khỏi số này.</p></div><section className="card admin-card"><h3>Phân bố trạng thái đơn hàng</h3>{[...statusCounts].map(([status, count]) => <p key={status}>{status}: <strong>{count}</strong></p>)}{!orders.length && <p>Chưa có đơn.</p>}</section>{section === 'analytics' && <p className="return-callout">Chưa có dữ liệu lượt truy cập, funnel chuyển đổi, giá vốn hoặc đối soát ngân hàng. Các chỉ số này không được suy đoán từ đơn hàng.</p>}</>}
-    {section === 'customers' && <><p className="return-callout">Danh sách tổng hợp từ đơn theo userId. Người nhận gần nhất có thể khác chủ tài khoản; chưa có API danh bạ khách hàng, khóa tài khoản hay điểm hội viên.</p><input className="input" aria-label="Tìm người nhận" value={query} onChange={e => setQuery(e.target.value)} placeholder="Tên người nhận hoặc điện thoại" /><div className="card table-wrap"><table className="data-table"><thead><tr><th>Tài khoản</th><th>Người nhận gần nhất</th><th>Số đơn</th><th>Đơn gần nhất</th></tr></thead><tbody>{[...customers].map(([id, rows]) => { const latest = [...rows].sort((a, b) => Date.parse(b.order.createdAt) - Date.parse(a.order.createdAt))[0].order; return `${latest.recipientName} ${latest.phone}`.toLowerCase().includes(query.toLowerCase()) ? <tr key={id}><td>{id}</td><td>{latest.recipientName}<div>{latest.phone}</div></td><td>{rows.length}</td><td>{formatDateTime(latest.createdAt)}</td></tr> : null; })}</tbody></table>{customers.size === 0 && <p className="admin-card">Chưa có tài khoản có đơn.</p>}</div></>}
-  </>;
+export function LiveReportingPage({ section }: { section: 'overview' | 'analytics' }) {
+  return <AdminPage
+    title={section === 'analytics' ? 'Báo cáo & Phân tích chuyên sâu' : 'Tổng quan kinh doanh NÉORA'}
+    description="Theo dõi đơn hàng, tiền COD thực thu, sản phẩm bán chạy và công việc vận hành."
+  >{token => <BusinessDashboard token={token} section={section} />}</AdminPage>;
 }
-export function LiveReportingPage({ section }: { section: 'overview' | 'analytics' | 'customers' }) { return <AdminPage title={section === 'customers' ? 'Khách hàng theo đơn' : section === 'analytics' ? 'Phân tích đơn hàng' : 'Tổng quan NÉORA'} description="Số liệu được tổng hợp từ các API quản trị hiện có, không dùng số liệu mẫu.">{token => <><FinancialReport token={token} /><Reporting key={section} token={token} section={section} /></>}</AdminPage>; }

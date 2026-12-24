@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { adminJson, AdminApiError } from '../api/adminHttp';
 import { useAdminAccess } from '../auth/AdminAccessContext';
 
-const paths = { product: '/admin/products', category: '/admin/categories', banner: '/admin/banners', promotion: '/admin/promotions', 'flash-sale': '/admin/flash-sales', warehouse: '/admin/warehouses', 'warehouse-transfer': '/admin/warehouses/transfers', 'stock-adjustment': '/admin/warehouses/adjustments', 'manual-order': '/admin/orders' } as const;
+const paths = { product: '/admin/products', category: '/admin/categories', banner: '/admin/banners', promotion: '/admin/promotions', 'flash-sale': '/admin/flash-sales', warehouse: '/admin/warehouses', 'warehouse-transfer': '/admin/warehouses/transfers', 'stock-adjustment': '/admin/warehouses/adjustments', 'manual-order': '/admin/orders','customer-membership':'/admin/customers/membership' } as const;
 export type CreationScope = keyof typeof paths;
 type Recovery = { state: 'checking' | 'ready' } | { state: 'error'; message: string } | { state: 'recovered'; id: string };
 

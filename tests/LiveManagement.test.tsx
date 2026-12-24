@@ -65,7 +65,7 @@ describe('inventory management', () => {
       if (path.endsWith('/variants')) return json([{ id: 'v', product_id: 'p', size: 'M', color: 'Đen', available, active: true }]);
       if (path.includes('/stock-movements?')) return json([]);
       if (path.endsWith('/stock-adjustments') && init?.method === 'POST') { attempts++; if (attempts === 1) return json({ message: 'Chưa nhận được kết quả' }, 503); available = 4; return json({ available }); }
-    }); signIn(); render(<LiveInventoryPage />); await userEvent.click(await screen.findByRole('button', { name: 'Điều chỉnh kho M/Đen' }));
+    }); signIn(); render(<LiveInventoryPage />); await userEvent.click(screen.getByRole('button', { name: 'Biến thể theo sản phẩm' })); await userEvent.click(await screen.findByRole('button', { name: 'Điều chỉnh kho M/Đen' }));
     await userEvent.type(screen.getByLabelText('Số lượng thay đổi'), '-2'); await userEvent.type(screen.getByLabelText('Lý do điều chỉnh'), 'Kiểm kê'); await userEvent.click(screen.getByRole('button', { name: 'Xem lại điều chỉnh' }));
     await userEvent.click(screen.getByRole('button', { name: 'Ghi nhận điều chỉnh' })); await screen.findAllByText('Chưa nhận được kết quả'); await userEvent.click(screen.getByRole('button', { name: 'Ghi nhận điều chỉnh' }));
     await screen.findByText('Đã ghi nhận. Khả dụng hiện tại: 4'); const calls = fetcher.mock.calls.filter(([path]) => String(path).endsWith('/stock-adjustments')); expect(calls).toHaveLength(2);
@@ -76,7 +76,7 @@ describe('inventory management', () => {
       if (path.endsWith('/variants/active')) return new Response(null, { status: 200 });
       if (path.endsWith('/variants')) return init?.method === 'POST' ? json({ id: 'v' }) : json([{ id: 'v', product_id: 'p', size: 'M', color: 'Đen', available: 5, active: true }]);
       if (path.includes('/stock-movements?')) return json([]);
-    }); signIn(); render(<LiveInventoryPage />); await userEvent.click(await screen.findByRole('button', { name: 'Ẩn biến thể' })); await waitFor(() => expect(fetcher.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(true));
+    }); signIn(); render(<LiveInventoryPage />); await userEvent.click(screen.getByRole('button', { name: 'Biến thể theo sản phẩm' })); await userEvent.click(await screen.findByRole('button', { name: 'Ẩn biến thể' })); await waitFor(() => expect(fetcher.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(true));
     await userEvent.click(screen.getByRole('button', { name: 'Tạo biến thể' })); await waitFor(() => expect(fetcher.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(true));
     const body = JSON.parse(fetcher.mock.calls.find(([, init]) => init?.method === 'PATCH')![1]!.body as string); expect(body).toEqual({ size: 'M', color: 'Đen', active: false });
   });
@@ -94,7 +94,7 @@ describe('promotions and sales', () => {
     let created = false;
     const campaign = { id: 's', title: 'Sale kiểm thử', startsAt: '2030-01-01T10:00:00Z', endsAt: '2030-01-02T10:00:00Z', active: false, offers: [{ productId: 'p', salePrice: 80000, quota: 5 }] };
     const fetcher = routes((path, init) => { if (path.endsWith('/flash-sales')) { if (init?.method === 'POST') { created = true; return json(campaign, 201); } return json(created ? [campaign] : []); } if (path.endsWith('/s/active')) return json({ ...campaign, active: true }); });
-    signIn(); render(<LivePromotionsPage />); await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Thêm flash sale' }).disabled).toBe(false)); await userEvent.click(screen.getByRole('button', { name: 'Thêm flash sale' }));
+    signIn(); render(<LivePromotionsPage />); await userEvent.click(screen.getByRole('button',{name:'Flash sale'})); await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Thêm flash sale' }).disabled).toBe(false)); await userEvent.click(screen.getByRole('button', { name: 'Thêm flash sale' }));
     await userEvent.type(screen.getByLabelText('Tên chiến dịch'), 'Sale kiểm thử'); fireEvent.change(screen.getByLabelText('Bắt đầu flash sale'), { target: { value: '2030-01-01T10:00' } }); fireEvent.change(screen.getByLabelText('Kết thúc flash sale'), { target: { value: '2030-01-02T10:00' } }); await userEvent.type(screen.getByLabelText('Giá sale 1'), '80000'); await userEvent.type(screen.getByLabelText('Suất sale 1'), '5'); await userEvent.click(screen.getByRole('button', { name: 'Tạo chiến dịch' }));
     await screen.findByText('Sale kiểm thử'); expect(fetcher.mock.calls.filter(([, init]) => init?.method === 'PATCH')).toHaveLength(0);
     await userEvent.click(screen.getByRole('button', { name: 'Bật chiến dịch' })); await userEvent.click(screen.getByRole('button', { name: 'Xác nhận chiến dịch' })); await waitFor(() => expect(fetcher.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(true));
@@ -107,7 +107,7 @@ describe('orders COD, reporting and profile', () => {
     let delivered = false;
     const fetcher = routes((path, init) => {
       const row = orderRow('o', delivered ? 'DELIVERED' : 'SHIPPED');
-      if (path.startsWith('/api/v1/admin/orders?')) return json({ content: [row], page: 0, totalPages: 1, totalElements: 1 });
+      if (path.startsWith('/api/v1/admin/orders?')) return json({ content: [row], page: 0, totalPages: 1, totalElements: 1, searchScope: 'ALL', summary: { total: 1, needsAction: 0, shipped: delivered ? 0 : 1, delivered: delivered ? 1 : 0 } });
       if (path === '/api/v1/admin/orders/o') return json(row);
       if (path.endsWith('/events')) return json([{ eventId: 'e', sequence: 1, fromStatus: 'PROCESSING', toStatus: 'SHIPPED', eventType: 'UPDATED', actorType: 'ADMIN', occurredAt: '2026-12-21T10:00:00Z' }]);
       if (path.endsWith('/payment')) return json({ orderId: 'o', amountDue: 100000, amountCollected: delivered ? 100000 : 0, status: delivered ? 'COLLECTED' : 'NOT_COLLECTED', currency: 'VND', legacyUnverified: false, collectionReference: delivered ? 'COD-TEST' : null, collectedBy: delivered ? 'admin' : null, collectedAt: null });
@@ -123,11 +123,18 @@ describe('orders COD, reporting and profile', () => {
     const fetcher = routes((path, init) => { if (path === '/api/v1/me') return json(init?.method === 'PUT' ? { ...profile, fullName: 'Admin mới' } : profile); if (path === '/api/v1/notifications') return json([notification]); if (path.endsWith('/n/read')) return json({ ...notification, read: true }); });
     signIn(); render(<LiveSettingsPage />); await screen.findByLabelText('Tên hiển thị ADMIN'); await userEvent.clear(screen.getByLabelText('Tên hiển thị ADMIN')); await userEvent.type(screen.getByLabelText('Tên hiển thị ADMIN'), 'Admin mới'); await userEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ ADMIN' }));
     await waitFor(() => expect(fetcher.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(true)); expect(JSON.parse(fetcher.mock.calls.find(([, init]) => init?.method === 'PUT')![1]!.body as string)).toEqual({ fullName: 'Admin mới', phone: '' });
-    await userEvent.click(screen.getByRole('button', { name: 'Đánh dấu đã đọc' })); await waitFor(() => expect(screen.queryByRole('button', { name: 'Đánh dấu đã đọc' })).toBeNull());
+    await userEvent.click(screen.getByRole('button',{name:'Hộp thư'})); await userEvent.click(await screen.findByRole('button', { name: 'Đánh dấu đã đọc' })); await waitFor(() => expect(screen.queryByRole('button', { name: 'Đánh dấu đã đọc' })).toBeNull());
   });
-  it('customer reporting groups actual orders, not a fabricated account directory', async () => {
-    routes(path => { if (path.includes('/admin/orders?')) return json({ content: [orderRow('a'), orderRow('b')], totalPages: 1 }); if (path.includes('/admin/returns?')) return json({ content: [], totalElements: 0 }); });
-    signIn(); render(<LiveReportingPage section="customers" />); await screen.findByText(/Người nhận gần nhất có thể khác chủ tài khoản/); expect(screen.getByText('customer-1')).toBeTruthy(); expect(screen.getByText('2')).toBeTruthy(); expect(screen.queryByText('Kim Cương')).toBeNull();
+  it('uses server reports and verified COD rather than downloading every order',async()=>{
+    const fetcher=routes(path=>{
+      if(path.includes('/reports/workspace'))return json({from:'2026-12-01',to:'2026-12-02',timezone:'UTC',current:{orders:1,ordered_value:999000,customers:1,delivered:1,cod_receipts:1,collected:100000},previous:{orders:0,ordered_value:0,customers:0,delivered:0,cod_receipts:0,collected:0},daily:[{day:'2026-12-01',orders:1,ordered_value:999000,collected:100000}],previousDaily:[{day:'2026-11-30',orders:0,ordered_value:0,collected:0}],recentOrders:[],statuses:[],payments:[],channels:[],products:[],areas:[]});
+      if(path.includes('/admin/products/metrics'))return json({products:[],warehouses:[],lowStockThreshold:5});
+      if(path.includes('/admin/reports/'))return json({timezone:'UTC',orders:[],cod:[],refunds:[]});
+      if(path.includes('/admin/returns?'))return json({content:[],totalElements:0,totalPages:0});
+    });
+    signIn();render(<LiveReportingPage section="overview"/>);await screen.findByText('1 biên nhận đã xác minh');
+    const card=screen.getAllByText('COD đã thu')[0].closest<HTMLElement>('.card')!;expect(within(card).getByText('100k ₫')).toBeTruthy();
+    expect(fetcher.mock.calls.some(([input])=>String(input).includes('/admin/orders?'))).toBe(false);
   });
   it('real review counts replace seeded product counters and unsupported moderation is omitted', async () => {
     const fetcher = routes(path => path.includes('/products/p/reviews?') ? json({ content: [], totalPages: 0, totalElements: 0, summary: { count: 7, averageRating: 3.7 } }) : undefined);

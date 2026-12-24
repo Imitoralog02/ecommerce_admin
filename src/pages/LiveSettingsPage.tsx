@@ -1,5 +1,9 @@
 import { StaffManagement } from '../components/admin/StaffManagement';
-import { useCallback } from 'react';
+import { useCallback,useState } from 'react';
+import { useAdminAccess } from '../auth/AdminAccessContext';
+import { LiveTabs } from '../components/admin/LiveTools';
+import { StorefrontSettings } from './LiveStorefrontPage';
+import { Badge } from '../components/ui/Badge';
 import { getAdminNotifications, getAdminProfile, readAdminNotification, saveAdminProfile } from '../api/adminManagement';
 import type { AdminProfile } from '../api/adminManagement';
 import { AdminPage, ResourceError } from '../components/admin/AdminPage';
@@ -22,4 +26,8 @@ function Notifications({ token }: { token: string }) {
     {result.state === 'loading' ? <p role="status">Đang tải thông báo…</p> : result.state === 'error' ? <ResourceError error={result.error} reload={reload} /> : <>{result.data.map(n => <article className="card admin-card" key={n.id}><h3>{n.title}</h3><p>{n.message}</p><p>{formatDateTime(n.createdAt)} · {n.read ? 'Đã đọc' : 'Chưa đọc'}</p>{!n.read && <button className="btn btn-secondary" disabled={action.busy} onClick={() => void action.run(signal => readAdminNotification(token, n.id, signal), updated => replace(result.data.map(row => row.id === updated.id ? updated : row)))}>Đánh dấu đã đọc</button>}</article>)}{result.data.length === 0 && <p>Chưa có thông báo cho tài khoản này.</p>}</>}
   </section>;
 }
-export function LiveSettingsPage() { return <AdminPage title="Tài khoản quản trị" description="Hồ sơ, hộp thư cá nhân, nhân viên và nhật ký quản trị từ backend.">{token => <><Profile token={token} /><Notifications token={token} /><StaffManagement token={token} /></>}</AdminPage>; }
+export function LiveSettingsPage() {
+  const [tab,setTab]=useState('profile'),access=useAdminAccess();
+  const options=[{value:'profile',label:'Hồ sơ quản trị'},{value:'store',label:'Cửa hàng & App'},{value:'operations',label:'Thanh toán & Vận chuyển'},{value:'staff',label:'Nhân viên & Phân quyền'},{value:'inbox',label:'Hộp thư'}].filter(row=>row.value==='store'?access.can('storefront'):row.value==='staff'?access.can('staff'):true);
+  return <AdminPage title="Cài đặt hệ thống & Phân quyền" description="Quản lý hồ sơ, cấu hình cửa hàng, nhân viên và nhật ký quản trị.">{token=><><LiveTabs label="Nhóm cài đặt" value={tab} options={options} onChange={setTab}/>{tab==='profile'?<Profile token={token}/>:tab==='store'?<StorefrontSettings token={token}/>:tab==='staff'?<StaffManagement token={token}/>:tab==='inbox'?<Notifications token={token}/>:<div className="grid-2"><section className="card admin-card"><h2>Thanh toán</h2><Badge tone="success" dot>COD đang sử dụng</Badge><p>Thu hộ khi giao hàng. Mỗi lần ghi nhận đã giao yêu cầu số tiền thu đúng tổng đơn và mã đối soát. Biên nhận được lưu trong chi tiết đơn.</p></section><section className="card admin-card"><h2>Vận chuyển</h2><Badge tone="info" dot>Quản lý thủ công</Badge><p>Nhập mã vận đơn và ngày giao dự kiến khi chuyển đơn sang đang giao. Cập nhật giao hàng và đối soát từ màn hình Đơn hàng.</p></section></div>}</>}</AdminPage>;
+}

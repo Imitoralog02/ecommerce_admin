@@ -137,7 +137,7 @@ export function Sidebar() {
             {!sidebarCollapsed && (
               <div className="brand-text-wrap">
                 <span className="brand-title">{dataMode === 'live' ? 'NÉORA Admin' : 'VelaCart Admin'}</span>
-                <span className="brand-sub">{dataMode === 'live' ? 'Quản trị API' : 'App Commerce Suite v4.8'}</span>
+                <span className="brand-sub">{dataMode === 'live' ? 'Không gian vận hành' : 'App Commerce Suite v4.8'}</span>
               </div>
             )}
           </div>
@@ -175,6 +175,7 @@ export function Sidebar() {
                       key={item.id}
                       type="button"
                       className={`nav-item ${isActive ? 'active' : ''}`}
+                      aria-current={isActive ? 'page' : undefined}
                       onClick={() => handleSelect(item.id)}
                       title={sidebarCollapsed ? item.label : undefined}
                       style={sidebarCollapsed ? { justifyContent: 'center', padding: '10px 8px' } : undefined}

@@ -37,6 +37,8 @@ export interface AdminContextValue {
   setCommandOpen: (v: boolean) => void;
   selectedOrderId: string | null;
   setSelectedOrderId: (id: string | null) => void;
+  liveTarget: { page: 'products' | 'customers' | 'orders' | 'promotions' | 'app_storefront'; id: string } | null;
+  setLiveTarget: (target: { page: 'products' | 'customers' | 'orders' | 'promotions' | 'app_storefront'; id: string } | null) => void;
   openOrderInOrdersPage: (orderId: string) => void;
 
   // Data collections

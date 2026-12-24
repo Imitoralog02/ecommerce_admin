@@ -52,8 +52,9 @@ export function getInitials(name: string): string {
 
 export function exportToCSV(filename: string, headers: string[], rows: (string | number)[][]): void {
   const escapeCell = (val: string | number) => {
-    const str = String(val ?? '');
-    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+    const raw = String(val ?? '');
+    const str = typeof val === 'string' && /^[=+@\-\t\r]/.test(raw) ? `'${raw}` : raw;
+    if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
       return `"${str.replace(/"/g, '""')}"`;
     }
     return str;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy,Suspense,useEffect, useRef, useState } from 'react';
 import {
   Bell,
   Calendar,
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useAdmin } from '../../context/adminStore';
 import type { DateRangePreset, NavPageId } from '../../types/ecommerce';
+const LiveToolbar=lazy(()=>import('./LiveToolbar').then(module=>({default:module.LiveToolbar})));
 
 const PAGE_TITLES: Record<NavPageId, { title: string; section: string }> = {
   overview: { title: 'Bảng điều khiển', section: 'Tổng quan' },
@@ -51,6 +52,8 @@ export function Topbar() {
     settings,
     dataMode,
     setDataMode,
+    setSelectedOrderId,
+    setLiveTarget,
   } = useAdmin();
 
   const [notiOpen, setNotiOpen] = useState(false);
@@ -117,12 +120,12 @@ export function Topbar() {
       </div>
 
       <div className="topbar-right">
-        <select aria-label="Nguồn dữ liệu" value={dataMode} onChange={event => { const mode = event.target.value as 'live' | 'demo'; setDataMode(mode); setActivePage(mode === 'live' ? 'products' : 'overview'); }} style={{ maxWidth: 150 }}>
+        <select aria-label="Nguồn dữ liệu" value={dataMode} onChange={event => { const mode = event.target.value as 'live' | 'demo'; setSelectedOrderId(null);setLiveTarget(null);setCommandOpen(false);setDataMode(mode); setActivePage(mode === 'live' ? 'products' : 'overview'); }} style={{ maxWidth: 150 }}>
           <option value="live">API thật</option>
           <option value="demo">Dữ liệu mẫu</option>
         </select>
         {/* Global Command Search Trigger */}
-        {dataMode === 'demo' && <button
+        {<button
           type="button"
           className="btn btn-secondary btn-sm"
           onClick={() => setCommandOpen(true)}
@@ -153,7 +156,7 @@ export function Topbar() {
         </button>}
 
         {/* Date Range */}
-        {dataMode === 'demo' && <div className="desktop-only" style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+        {(dataMode === 'demo'||activePage==='overview'||activePage==='analytics') && <div className="desktop-only" style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
           <Calendar
             size={14}
             style={{
@@ -226,6 +229,7 @@ export function Topbar() {
         </div>}
 
         {/* Theme Toggle */}
+        {dataMode==='live'&&<Suspense fallback={null}><LiveToolbar/></Suspense>}
         <button
           type="button"
           className="icon-btn"

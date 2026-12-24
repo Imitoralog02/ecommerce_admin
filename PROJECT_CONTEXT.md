@@ -1,6 +1,179 @@
 # Admin project context
 
-Project: D:\app\srcvscode\ecommerce_admin (not a Git repository)
+Project: D:\app\srcvscode\ecommerce_admin (Git root; clean at start of this audit)
+
+## Active task: demo layout and functional parity
+
+User requests that ALL live admin layouts/functions match the detailed demo.
+User answered the provider clarification: KEEP COD and manual shipping, plus
+previous in-app-only notifications. No third-party payment/carrier/push work.
+Audit of demo/live pages completed; implementation scope/checklist is in
+docs/demo-parity.md. Preserve all existing dirty work, real data and OWNER session.
+No agents authorized. clean-code-context skill remains absent at supplied paths;
+use the directly supplied continuity workflow.
+
+Implemented live dashboard/analytics with actual COD, previous-period series,
+product/category/area summaries; order tabs/date filters, bulk per-order COD,
+CSV and printable internal sheet; product table/grid, real stock/delivered units,
+sorting and bulk publication; global multi-warehouse stock matrix; customer
+directory groups, order stats/history, manual membership/points with audit and
+idempotent retries; category tree; voucher KPIs/filter/progress and flash-sale tab;
+banner phone preview/reorder/state; campaign composer with real recipient picker;
+review stars/global search/stats and ticket chat drawers; grouped settings;
+permission-aware live Ctrl+K, quick actions and own notifications. Keep real data.
+Shared LiveTools, bounded explicit exports and CSV formula escaping are added.
+
+Backend staged edits: .demo-parity.local (ignored), exact SHA256 guarded apply.
+New CatalogWorkspaceController, WorkspaceReportsController, CustomerWorkspace-
+Controller (Auth), ModerationWorkspaceController (Customer); Auth V8 creates only
+membership/event tables. Existing Order search gains date/customer/payment and
+tab counts. CATALOG gets only GET exact aggregate /orders/product-sales permission.
+Checks completed: all101 React tests across13 files, TypeScript production build
+and ESLint pass. Main bundle493.67kB; live search/toolbar loaded separately.
+32 targeted PostgreSQL tests across10 suites pass, zero skips, on generated
+disposable DBs; four service bootJars built. New tests cover global summaries,
+date boundaries/zero-fill/verified COD, exact scope, banner stale order, separate
+holds and concurrent/reopened point requests. Detailed scope/limits are in
+docs/demo-parity.md and backend docs/admin-workspace-api.md.
+
+Deployed fresh JARs: Auth8081/Catalog8082/Order8084/Customer8086. Gateway8080,
+Cart8083/Notification8085 unchanged. Auth V8 ran after verified pg_dump backup;
+account count/role/enabled/security_version compare unchanged. Auth refreshed
+once more for durable membership receipt lookup, preserving other6 listeners.
+All7 services UP, admin localhost:5173 HTTP200; new APIs reject anonymous calls.
+Initial/runtime plans, backup metadata and results in ignored .demo-parity.local;
+all PID plans are historical now and MUST NOT be rerun. No main business data
+was modified for verification, no seeds, agents, commits or PRs.
+
+Computer-use skill read for native Chrome checks. Observed sample UI and changed
+source to API; browser then showed login (credentials not entered/submitted).
+Live authenticated visual acceptance remains unverified. Browser left at login.
+Next: user signs in at localhost:5173, reviews live pages. No code/runtime blocker.
+Missing source data (device/funnel/profit/bank) remains explicitly unsupported;
+manual membership does not include automatic earning/redemption/churn prediction.
+
+## Previous task: server-wide order and warehouse search
+
+User requested applying order/stock search and filters across all data. React
+now sends keyword/status to GET /admin/orders and keyword/stockFilter to new
+GET /admin/warehouses/{id}/stock/search. The latter searches all variants within
+the selected warehouse. Filtering happens before server pagination; summaries
+and total counts cover all matches, not the loaded page. No fetch-all loop.
+Forms keep draft input, apply by search/Enter or status selection, reset page0
+when criteria change and preserve filters on paging/refresh. Existing resource
+hook aborts/ignores stale responses. Require searchScope=ALL plus summary so an
+older service cannot silently present partial results as a global search.
+
+Backend changes (separate ecommerce_be repo): parameterized PostgreSQL queries,
+Vietnamese accent/case-insensitive literal search (200 chars; LIKE %,_,! escaped),
+stable ordering and REPEATABLE_READ for matching page/count/summary. Order IDs,
+recipient/phone/tracking; stock title/SKU/size/color, HELD/EMPTY/ALL. Warehouse
+holds aggregate by variant before joining to avoid double-counting. Archived
+products and ABANDONED orders stay excluded. Old warehouse stock-array endpoint
+is preserved. No schema migration, seed or business mutation changes.
+
+Changed admin paths: src/api/{adminOrders,adminWarehouse}.ts,
+components/admin/{WarehousePanel,WorkspaceUi}.tsx, pages/LiveOrdersPage.tsx;
+tests/{WorkspaceUi,LiveManagement,AdminAcceptance}.test.tsx;
+README.md, docs/api-coverage.md, PROJECT_CONTEXT.md. Existing UI changes and dirty
+work in both repos preserved. Backend source/docs edits use exact-path SHA256
+guards, staged backups and logs in ignored .server-search.local. Skill remains
+absent at the supplied repo/Codex-home paths; supplied workflow followed.
+
+Checks: all90 React tests in12 files, lint and production build pass;14 targeted
+PostgreSQL order-search/stock-search/admin-operation/warehouse tests passed with
+zero skips on generated disposable DBs; Order/Catalog bootJars built. Source
+changes add no writes to main business data. Approved runtime activation completed:
+Catalog8082 and Order8084 now run the freshly built JARs (previously bootRun),
+both UP; the five other service processes are unchanged. Artifact hashes/process
+checks/results are in .server-search.local/{runtime-plan,deployed}.json. Do not
+use stale bootRun/PID metadata to restart services. No agents, commits or PRs.
+Final read-only checks: all7 health endpoints UP, admin localhost:5173 HTTP200,
+both search routes reject anonymous requests (401/403), both Git whitespace
+checks clean. Vite was already listening on IPv6 ::1; retained its original
+process (no new preview process started). Authenticated global query correctness
+was verified by PostgreSQL/controller and React contract tests, not a new OWNER
+login or any main business-data mutation.
+No blocker. Next: user review of the global filters in the running admin.
+
+## Previous task: operational UI improvements
+
+User requested a clearer admin workspace for stock reconciliation, orders and
+customer lookup. Implemented a shared light/dark workspace style with stronger
+text hierarchy, readable numeric columns, sticky table headers inside bounded
+scroll areas, responsive filters, keyboard focus indicators and clearer active
+navigation. Login and business/API contracts are unchanged.
+
+Orders: page-scoped accent-insensitive search and status filters, scoped metric
+cards, compact expandable IDs, dates, non-wrapping currency, status badges,
+direct full-ID lookup through existing get-order API. Filters persist across
+page changes. Detail drawer groups delivery information, line items/amounts,
+notes, events and actual COD receipts. Delivered status never implies payment.
+Products: search by name/code/brand/category, category/publication filters,
+counts, status badges and grouped actions. Customers: existing server directory
+search/pagination retained; profile/notes/access controls moved into a drawer,
+with existing OWNER checks and session unmount behavior preserved.
+Inventory: separate warehouse reconciliation and product-variant views;
+warehouse search/held/zero-available filters, separate available/held quantities,
+page-scoped metrics, bounded stock table and collapsible movement history.
+Existing stock adjustments, transfers and confirmation/idempotency stay intact.
+
+Limits: order/warehouse filtering and operational status counts apply only to
+the loaded server page, explicitly labeled; customer search is server-wide;
+product filters apply to the existing unpaginated product response. No new
+backend filtering or aggregate endpoint was introduced.
+
+Changed: src/Workspace.css, src/main.tsx, components/layout/Sidebar.tsx,
+components/admin/{WorkspaceUi,WarehousePanel}.tsx, utils/search.ts,
+pages/Live{Orders,Products,Customers,Inventory}Page.tsx;
+tests/{WorkspaceUi,LiveManagement}.test.tsx. Existing dirty PROJECT_CONTEXT.md
+was preserved and extended. No backend source, business-data writes, restart,
+commit, PR or agents. clean-code-context skill remains absent at repo and
+Codex-home paths; followed supplied continuity workflow directly.
+
+Observed checks: TypeScript production build and ESLint passed. Final full
+suite passed 88 tests across 12 files (including five operational UI cases and
+the existing stock/COD/session regressions); Git whitespace check passed. Chrome
+live desktop review confirmed new order table/detail and customer table in
+dark/light modes. Narrow-screen CSS is implemented; visual review on narrow
+viewport was not completed because Chrome was subsequently minimized.
+No implementation blocker. Next step: user review of the operational screens;
+future server-wide order/stock filters require backend work outside this UI task.
+
+## Previous task: admin coverage audit
+
+User asked which admin areas remain incomplete, still use mock data, or lack
+backend APIs. Read current App routes, live pages, demo state, API adapters,
+admin coverage docs, backend admin contract/source, and previous handoffs.
+All 11 frontend test files passed (83 tests). No business API calls or data
+mutations were made. Only this handoff was updated.
+
+Current live routes cover overview/analytics, orders, returns, products,
+categories, inventory, customers, promotions, storefront/in-app campaigns,
+reviews/support, and settings. Mock records and chart series live in
+src/data/mockData.ts and src/context/AdminContext.tsx, routed through the
+separate demo mode. LiveReportingPage's old `customers` branch and
+LiveCatalogPage/LiveReviewsPage are legacy unused components; the actual live
+customer route is LiveCustomersPage and moderation route is LiveModerationPage.
+README.md line about manual orders and order notes being unconnected is stale;
+both are connected in current LiveOrdersPage/API.
+
+Remaining backend/business scope: loyalty, editorial/outfit CMS, visit/funnel
+telemetry and cost/profit/bank reconciliation, phone push and scheduled dispatch,
+electronic payments/webhooks and carrier integration, automatic refund/restock/
+exchange order, and realtime chat/SLA/AI stylist. Returns and COD records are
+manual where described. Reporting overview currently fetches all order pages
+in browser with a 500-page cap; needs server aggregates for scale. Product admin
+list is currently unpaginated. Main environment acceptance still needs staff
+permission writes, secondary warehouse transfer, activating/redeeming QA
+promotions, and banner/config writes; those APIs/UI exist. Do not call these
+missing APIs. No production transaction was run during this audit.
+
+Constraints: preserve existing real business data and OWNER session; no backend
+restart or main-data write for a read-only audit. Next step if requested: agree
+priority among operational acceptance, server-side reporting/pagination, and
+new business integrations. The requested clean-code-context skill was absent at
+the repository and Codex-home paths; supplied workflow was followed directly.
 
 ## Latest task: dedicated NÉORA admin login
 

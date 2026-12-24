@@ -40,7 +40,7 @@ describe('admin scopes and receipt recovery', () => {
   it('redirects support away from the default product page before loading its APIs', async () => {
     const fetcher = vi.mocked(fetch).mockImplementation(async input => {
       const path = String(input); if (path.endsWith('/admin/access')) return json({ id: 'support', scope: 'SUPPORT' });
-      if (path.includes('/admin/reviews?')) return json({ content: [], totalPages: 0, totalElements: 0 });
+      if (path.includes('/admin/reviews/workspace?')) return json({page:{content:[],totalPages:0,totalElements:0},summary:{total:0,pending:0,published:0,hidden:0,average:0},searchScope:'ALL'});
       throw new Error('Unexpected scope request ' + path);
     });
     setAdminToken('support'); render(<App />);
@@ -110,7 +110,7 @@ describe('new management workflows', () => {
     const fetcher = vi.mocked(fetch).mockImplementation(async (input, init) => {
       const path = String(input);
       if (path.endsWith('/admin/warehouses')) return json([{ id: 'default', name: 'Kho mặc định', active: true }, { id: 'other', name: 'Kho phụ', active: true }]);
-      if (path.includes('/stock?')) return json([{ variant_id: 'variant', title: 'Áo test', size: 'M', color: 'Đen', available: 3, held: 7 }]);
+      if (path.includes('/stock/search?')) return json({ content: [{ variant_id: 'variant', title: 'Áo test', size: 'M', color: 'Đen', available: 3, held: 7 }], totalElements: 1, totalPages: 1, searchScope: 'ALL', summary: { variants: 1, available: 3, held: 7, empty: 0 } });
       if (path.includes('/movements?')) return json([]);
       if (path.endsWith('/transfers') && init?.method === 'POST') return json({ id: 'transfer' });
       throw new Error('Unexpected ' + path);

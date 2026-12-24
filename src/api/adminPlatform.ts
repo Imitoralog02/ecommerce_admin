@@ -4,7 +4,7 @@ export interface Page<T> { content: T[]; page: number; size: number; totalElemen
 export interface Category { id: string; name: string; parent_id: string | null; description: string; position: number; visible: boolean; product_count?: number }
 export interface CatalogImage { id: string; url: string; width: number; height: number; archived: boolean; sizeBytes: number }
 export interface Banner { id: string; title: string; subtitle: string; cta_text: string; badge_text: string; theme: string; image_id: string | null; target_type: string; target_value: string | null; position: number; active: boolean; starts_at: string | null; ends_at: string | null }
-export interface Customer { id: string; email: string; full_name: string; phone: string | null; enabled: boolean; note: string; admin_scope?: string }
+export interface Customer { id: string; email: string; full_name: string; phone: string | null; enabled: boolean; note: string; admin_scope?: string; tier?: string; points?: number; created_at?: string }
 export interface Review { id: string; product_id: string; order_id: string; rating: number; comment: string; status: string; shop_reply: string | null; moderation_reason: string | null; imageIds: string[] }
 export interface Ticket { id: string; user_id: string; order_id: string | null; subject: string; topic: string; status: string; priority: string; imageIds?: string[]; messages?: { id: string; actor_type: string; body: string; created_at: string }[] }
 export interface Campaign { id: string; title: string; message: string; status: 'DRAFT' | 'SENT' | 'CANCELLED'; recipients: number; read_count: number }

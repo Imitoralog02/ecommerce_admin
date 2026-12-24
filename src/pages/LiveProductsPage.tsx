@@ -1,8 +1,9 @@
+import { ProductsWorkspace } from '../components/admin/ProductsWorkspace';
 import { useCreationRequest } from '../hooks/useCreationRequest';
 import { CreationStatus } from '../components/admin/CreationStatus';
 import { CatalogImages } from '../components/admin/CatalogImages';
 import { ConfirmAction } from '../components/admin/PlatformControls';
-import { platformDelete, platformGet, platformSave } from '../api/adminPlatform';
+import { platformGet, platformSave } from '../api/adminPlatform';
 import { useCallback, useState } from 'react';
 import { getManagedProduct, listManagedProducts, saveManagedProduct } from '../api/adminManagement';
 import type { ManagedProduct } from '../api/adminManagement';
@@ -11,7 +12,8 @@ import { Modal } from '../components/ui/Modal';
 import { useAdminResource } from '../hooks/useAdminResource';
 import { useAdminMutation } from '../hooks/useAdminMutation';
 import { productInput } from '../utils/adminForms';
-import { formatVND } from '../utils/format';
+import { Plus, RefreshCw } from 'lucide-react';
+import { useLiveNavigation } from '../hooks/useLiveNavigation';
 
 function ProductForm({ token, product, close, saved, lock }: { token: string; product: ManagedProduct | null; close: () => void; saved: () => void; lock: (busy: boolean) => void }) {
   const [colors, setColors] = useState(product ? product.colorNames.map((name, i) => ({ name, code: product.availableColors[i] ?? '' })) : [{ name: '', code: '#000000' }]);
@@ -49,13 +51,17 @@ function ProductEditor({ token, id, close, saved, lock }: { token: string; id: s
 }
 function Products({ token }: { token: string }) {
   const load = useCallback((signal: AbortSignal) => listManagedProducts(token, signal), [token]); const { result, reload } = useAdminResource(load);
-  const [editor, setEditor] = useState<{ id: string | null } | null>(null), [query, setQuery] = useState('');
+  const navigation=useLiveNavigation();
+  const [editor,setLocalEditor]=useState<{id:string|null}|null>(null);
+  const activeTarget=navigation?.liveTarget?.page==='products'?navigation.liveTarget.id:null;
+  const activeEditor=editor??(activeTarget?{id:activeTarget==='new'?null:activeTarget}:null);
+  const setEditor=(value:{id:string|null}|null)=>{setLocalEditor(value);navigation?.setLiveTarget(null);};
   const [locked, setLocked] = useState(false), [images, setImages] = useState<string | null>(null), [archiveView, setArchiveView] = useState(false);
-  return <><div className="admin-toolbar"><input className="input" aria-label="Tìm sản phẩm quản trị" placeholder="Tên, mã hoặc danh mục" value={query} onChange={e => setQuery(e.target.value)} /><div className="admin-inline"><button className="btn btn-secondary" onClick={reload}>Tải lại</button><button className="btn btn-primary" onClick={() => setEditor({ id: null })}>Tạo sản phẩm nháp</button></div></div>
-    {result.state === 'loading' ? <p role="status">Đang tải sản phẩm…</p> : result.state === 'error' ? <ResourceError error={result.error} reload={reload} /> : <div className="card table-wrap"><table className="data-table"><thead><tr><th>Mã / sản phẩm</th><th>Danh mục</th><th>Giá</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>{result.data.filter(p => `${p.title} ${p.pieceNumber} ${p.category}`.toLocaleLowerCase('vi').includes(query.toLocaleLowerCase('vi'))).map(p => <tr key={p.id}><td><strong>{p.title}</strong><div>{p.pieceNumber} · {p.brand}</div></td><td>{p.category}</td><td>{formatVND(p.price)}</td><td>{p.active ? 'Đang mở bán' : 'Nháp / đã ẩn'}</td><td><button className="btn btn-secondary" onClick={() => setEditor({ id: p.id })}>Sửa sản phẩm</button><button className="btn btn-secondary" onClick={() => setImages(p.id)}>Ảnh sản phẩm</button>{!p.active && <ConfirmAction label="Lưu trữ sản phẩm" explanation="Gỡ sản phẩm khỏi catalog quản trị chính. Giữ dữ liệu lịch sử và có thể khôi phục về nháp." action={signal => platformDelete(token, '/admin/products/' + encodeURIComponent(p.id), signal)} done={reload} />}</td></tr>)}</tbody></table>{result.data.length === 0 && <p className="admin-card">Chưa có sản phẩm.</p>}</div>}
+  return <><div className="admin-toolbar"><span className="workspace-eyebrow">DANH MỤC SẢN PHẨM</span><div className="admin-inline"><button className="btn btn-secondary" onClick={reload}><RefreshCw size={16} aria-hidden="true" />Tải lại</button><button className="btn btn-primary" onClick={() => setEditor({ id: null })}><Plus size={16} aria-hidden="true" />Tạo sản phẩm nháp</button></div></div>
+    {result.state === 'loading' ? <p role="status">Đang tải sản phẩm…</p> : result.state === 'error' ? <ResourceError error={result.error} reload={reload} /> : <ProductsWorkspace token={token} products={result.data} edit={id => setEditor({ id })} images={setImages} reload={reload} />}
     <button className="btn btn-secondary" onClick={() => setArchiveView(value => !value)}>Thùng lưu trữ sản phẩm</button>{archiveView && <ArchivedProducts token={token} saved={reload} />}
     <Modal open={images !== null} onClose={() => setImages(null)} title="Ảnh sản phẩm" large>{images && <CatalogImages key={images} token={token} productId={images} />}</Modal>
-    <Modal open={editor !== null} onClose={() => setEditor(null)} closeDisabled={locked} title={editor?.id ? 'Sửa sản phẩm' : 'Tạo sản phẩm nháp'} large>{editor && <ProductEditor key={editor.id ?? 'new'} token={token} id={editor.id} lock={setLocked} close={() => setEditor(null)} saved={() => { setLocked(false); setEditor(null); reload(); }} />}</Modal>
+    <Modal open={activeEditor !== null} onClose={() => setEditor(null)} closeDisabled={locked} title={activeEditor?.id ? 'Sửa sản phẩm' : 'Tạo sản phẩm nháp'} large>{activeEditor && <ProductEditor key={activeEditor.id ?? 'new'} token={token} id={activeEditor.id} lock={setLocked} close={() => setEditor(null)} saved={() => { setLocked(false); setEditor(null); reload(); }} />}</Modal>
   </>;
 }
 function ArchivedProducts({ token, saved }: { token: string; saved: () => void }) {
