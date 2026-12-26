@@ -8,7 +8,10 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "tsc -p tsconfig.test.json && vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:dev": "tsc -b && vite build --mode development",
+    "build:staging": "tsc -b && vite build --mode staging",
+    "build:production": "tsc -b && vite build --mode production"
   },
   "dependencies": {
     "lucide-react": "^1.70.0",

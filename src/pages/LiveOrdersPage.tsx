@@ -1,3 +1,4 @@
+import { ReportScopeSelect } from '../components/admin/ReportScopeSelect';
 import { ManualOrderForm } from '../components/admin/ManualOrderForm';
 import { useAdminAccess } from '../auth/AdminAccessContext';
 import { OrderNote } from '../components/admin/OrderNote';
@@ -59,7 +60,7 @@ function OrderDetail({ token, id, close, changed }: { token: string; id: string;
 }
 function OrderList({ token, revision, select }: { token: string; revision: number; select: (id: string) => void }) {
   const [query, setQuery] = useState('');
-  const [search, setSearch] = useState<OrderSearch>({ page: 0, keyword: '', status: '' });
+  const [search, setSearch] = useState<OrderSearch>({ page: 0, keyword: '', status: '', dataScope:'BUSINESS' });
   const access = useAdminAccess();
   const [selectedIds, setSelectedIds] = useState<string[]>([]), [batch, setBatch] = useState<AdminOrder[]>([]), [printOrder, setPrintOrder] = useState<BackendOrder | null>(null);
   const load = useCallback((signal: AbortSignal) => {
@@ -71,6 +72,7 @@ function OrderList({ token, revision, select }: { token: string; revision: numbe
   const rows = result.state === 'ready' ? result.data.content : [];
   const allSelected = rows.length > 0 && rows.every(row => selectedIds.includes(row.order.id));
   return <>
+    <ReportScopeSelect value={search.dataScope??'BUSINESS'} onChange={dataScope=>{setSelectedIds([]);setSearch(previous=>({...previous,dataScope,page:0}));}}/>
     <div className="admin-toolbar"><ExportButton filename="don-hang-neora.csv" headers={['Mã đơn', 'Ngày tạo', 'Người nhận', 'SĐT', 'Địa chỉ', 'Thanh toán', 'Tổng tiền', 'Trạng thái', 'Vận đơn']} load={async signal => (await collectExport((page, request) => searchAdminOrders(token, { ...search, page, size: 100 }, request), row => row.order.id, signal)).map(({ order }) => [order.id, formatDateTime(order.createdAt), order.recipientName, order.phone, order.addressLine, order.paymentType, order.total, LABELS[order.status], order.trackingNumber ?? ''])} /><span className="workspace-secondary">Xuất toàn bộ kết quả theo bộ lọc hiện tại</span></div>
     {result.state === 'ready' && <WorkspaceMetrics items={[
       { label: 'Kết quả đơn hàng', value: result.data.totalElements, hint: 'Toàn bộ dữ liệu khớp bộ lọc' },

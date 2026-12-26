@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail } from 'lucide-react';
 import { loginAdmin } from '../../api/adminOrders';
-import { setAdminToken } from '../../api/adminSession';
+import { beginAdminLogin, completeAdminLogin, revokeTokens } from '../../api/adminSession';
 import { AdminPasswordReset } from './AdminPasswordReset';
 
-export function AdminSignIn({ onAuthenticated }: { onAuthenticated?: () => void }) {
+export function AdminSignIn({ onAuthenticated, reauthenticate = false }: { onAuthenticated?: () => void; reauthenticate?: boolean }) {
   const id = useId();
   const [email, setEmail] = useState(''), [password, setPassword] = useState('');
   const [error, setError] = useState(''), [busy, setBusy] = useState(false);
@@ -18,11 +18,13 @@ export function AdminSignIn({ onAuthenticated }: { onAuthenticated?: () => void 
     if (pending.current) return;
     const controller = new AbortController();
     pending.current = controller; setBusy(true); setError('');
+    const ticket = beginAdminLogin();
     try {
       const auth = await loginAdmin(email.trim(), password, controller.signal);
       if (!controller.signal.aborted) {
-        setPassword(''); onAuthenticated?.(); setAdminToken(auth.accessToken);
-      }
+        const resumed = completeAdminLogin(auth, ticket);
+        setPassword(''); if (!reauthenticate || !resumed) onAuthenticated?.();
+      } else { await revokeTokens([auth.refreshToken]); }
     } catch (failure) {
       if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'Đăng nhập thất bại.');
     } finally {

@@ -4,6 +4,7 @@ import { useAdminAccess } from './auth/AdminAccessContext';
 import { canOpenPage, firstPage } from './auth/adminPermissions';
 import { ResourceError } from './components/admin/AdminPage';
 import { AdminLoginPage } from './components/admin/AdminLoginPage';
+import { AdminSessionBoundary, AdminLogoutNotice } from './components/admin/AdminSessionBoundary';
 import { useAdminSession } from './hooks/useAdminSession';
 import { CommandPalette } from './components/layout/CommandPalette';
 const LiveCommandPalette = lazy(() => import('./components/layout/LiveCommandPalette').then(module => ({default:module.LiveCommandPalette})));
@@ -107,8 +108,8 @@ function AdminWorkspace() {
 function AdminEntry() {
   const token = useAdminSession();
   const { setDataMode, setActivePage } = useAdmin();
-  if (!token) return <AdminLoginPage onAuthenticated={() => { setDataMode('live'); setActivePage('overview'); }} />;
-  return <AdminWorkspace />;
+  if (!token) return <><AdminLogoutNotice /><AdminLoginPage onAuthenticated={() => { setDataMode('live'); setActivePage('overview'); }} /></>;
+  return <AdminSessionBoundary><AdminWorkspace key={token} /></AdminSessionBoundary>;
 }
 
 export function App() {

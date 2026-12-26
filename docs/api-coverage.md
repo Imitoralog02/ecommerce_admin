@@ -43,8 +43,12 @@ snake_case; request camelCase; adapter `src/api/adminPlatform.ts` mô tả các 
   mất mạng/tải lại form kiểm tra receipt trước; retry đúng mã/body không tạo trùng.
   Không lưu body/PII/token trong receipt. Backend trả409 nếu đổi body cùng mã.
   Có nút kiểm tra kết quả, không tự tạo mã mới sau mất phản hồi.
-- 401 chỉ gỡ phiên khớp request. Đăng xuất/đổi tài khoản tháo cây dữ liệu riêng
-  tư, hủy request và thu hồi blob URL. API ảnh ticket/review quản trị dùng Bearer.
+- 401 thử refresh một lần với cùng body/key; form không remount khi rotate.
+  Refresh invalid khóa/ẩn workspace để reauth; cùng actor/scope giữ form, khác
+  tài khoản/quyền bỏ nội dung cũ. Logout/đổi tài khoản hủy request và thu hồi
+  blob URL. Logout gọi server revoke refresh mới nhất; offline có retry queue.
+  Access JWT cũ vẫn có TTL, không revoke tức thời toàn thiết bị. Chi tiết ở
+  [hợp đồng phiên](admin-session-lifecycle.md). API ảnh riêng tiếp tục Bearer.
 - Khoản COD/hoàn được đọc ở hai dịch vụ riêng. Khoản chênh lệch trong kỳ không
   phải lợi nhuận, số đối soát ngân hàng hoặc bằng chứng chuyển tiền tự động.
 
@@ -56,18 +60,33 @@ snake_case; request camelCase; adapter `src/api/adminPlatform.ts` mô tả các 
 - Cổng thanh toán/webhook, hãng vận chuyển, tự hoàn tiền/restock/tạo đơn đổi.
 - Chat thời gian thực/AI stylist và SLA hỗ trợ. Ticket hiện tải lại để đọc mới.
 
+## Phạm vi dữ liệu báo cáo
+
+Dashboard, đơn, khách hàng và đổi trả có bộ chọn Kinh doanh/QA/Tất cả tương ứng
+dataScope=BUSINESS|QA|ALL, mặc định giao diện BUSINESS. COD/refund, thống kê,
+lịch sử khách hàng, phân trang và CSV dùng cùng scope. Backend report/order/
+customer-directory mặc định BUSINESS; returns giữ ALL cho client cũ, giao diện
+mới gửi rõ scope. Đánh dấu QA theo ID tài khoản chuyên biệt, không theo tên.
+Chi tiết/chứng từ/audit vẫn truy xuất được khi đủ quyền, không xóa tiền/đơn QA.
+Xem backend docs/p1-fixes.md và docs/admin-workspace-api.md.
+
 ## Kiểm chứng và runtime hiện tại
 
-101 ca React/workflow, TypeScript, ESLint và build sản xuất đạt. 32 ca PostgreSQL
-đích trên database dùng một lần đạt, không skip: báo cáo/zero-fill/COD, bộ lọc
-toàn dữ liệu, kho/giữ, banner/thứ tự, phạm vi quyền và retry điểm đồng thời.
+Đợt phiên mới:131 React/workflow tests, TypeScript/ESLint/build đạt;37 Auth tests
+PostgreSQL cô lập không skip. Smoke main QA CUSTOMER login/refresh/logout và
+quyền403 đạt, không thay tài khoản/đơn/kho. Đợt P1 trước đó chạy
+Auth36+Order65+Customer62=163 tests, không skip, gồm PostgreSQL thật cô lập cho
+reset/rollback/concurrency và phân tách QA. Các đợt catalog/kho/banner trước đó
+có bằng chứng riêng; không coi163 là tổng số mọi module backend.
 
-Auth8081/Catalog8082/Order8084/Customer8086 dùng JAR đã kiểm tra; Gateway8080,
-Cart8083 và Notification8085 giữ tiến trình cũ. Bảy dịch vụ UP; Auth V8 đã tạo
-bảng thành viên sau bản sao lưu kiểm tra được. Quyền/enabled/security_version
-các tài khoản được đối chiếu không đổi. Không seed hoặc ghi nghiệp vụ chính.
+Auth8081/Order8084/Customer8086 đã cập nhật JAR P1 sau backup5 DB restore/verify;
+Gateway8080/Catalog8082/Cart8083/Notification8085 giữ tiến trình cũ. Bảy dịch vụ
+UP, proxy admin5173 khớp Gateway. Schema Auth9/Catalog11/Order8/Customer9/
+Notification5. Hai tài khoản QA chuyên biệt được phân loại ở cả3 DB; dữ liệu
+nghiệp vụ cũ nguyên vẹn. Chọn QA/ALL để xem các bản ghi kiểm thử đã giữ lại.
 
-Admin http://localhost:5173 trả200; các API workspace từ chối truy cập ẩn danh.
-Trình duyệt hiện ở màn đăng nhập nên chưa nghiệm thu lại các màn live bằng phiên
-OWNER. Kiểm chứng ghi nghiệp vụ dựa vào fixture và database thử nghiệm riêng.
-Xem [phạm vi đồng bộ với mẫu](demo-parity.md) để biết các nguồn số liệu chưa có.
+Bốn nhóm quyền nhân viên/chuyển kho/ưu đãi/banner-cấu hình đã nghiệm thu main
+trong đợt trước (backend docs/admin-acceptance.md). P1 có controller/React tests,
+SQL main aggregate và HTTP anonymous401/CUSTOMER403, không trích phiên OWNER
+để kiểm tra lại giao diện report có quyền. Không thực hiện giao dịch thật mới.
+Xem [phạm vi đồng bộ với mẫu](demo-parity.md) cho những nguồn số liệu chưa có.

@@ -1,3 +1,4 @@
+import type { ReportDataScope } from '../components/admin/ReportScopeSelect';
 import { adminResponse as request, AdminApiError } from './adminHttp';
 export { AdminApiError } from './adminHttp';
 
@@ -27,8 +28,8 @@ export interface ReturnCase {
 export interface ReturnPage { content: ReturnCase[]; page: number; size: number; totalElements: number; totalPages: number }
 export interface ReturnStatusUpdate { status: ReturnStatus; note: string; reference?: string; amount?: number }
 
-export async function listAdminReturns(token: string, page: number, signal?: AbortSignal): Promise<ReturnPage> {
-  return (await request(token, `/admin/returns?page=${page}&size=20`, { signal })).json();
+export async function listAdminReturns(token: string, page: number, signal?: AbortSignal, dataScope?:ReportDataScope): Promise<ReturnPage> {
+  return (await request(token, `/admin/returns?page=${page}&size=20${dataScope ? `&dataScope=${dataScope}` : ''}`, { signal })).json();
 }
 export async function getAdminReturn(token: string, id: string, signal?: AbortSignal): Promise<ReturnCase> {
   return (await request(token, `/admin/returns/${encodeURIComponent(id)}`, { signal })).json();

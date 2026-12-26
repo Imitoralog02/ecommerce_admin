@@ -1,4 +1,6 @@
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
+import { resolveApiBaseUrl } from '../config/apiEnvironment';
+
+export const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL, import.meta.env.MODE, typeof window === 'undefined' ? undefined : window.location.origin);
 
 export interface CatalogProduct {
   id: string;

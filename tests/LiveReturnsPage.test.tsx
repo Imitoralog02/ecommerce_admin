@@ -42,7 +42,7 @@ describe('real return management page', () => {
     expect(fetcher.mock.calls.filter(([path]) => String(path).includes('/admin/returns')).length).toBe(requestsBeforeSwitch);
   });
   it('logs in with ADMIN role then uses the stored token for list requests', async () => {
-    const fetcher = mockRoutes(caseData(), (path) => path === '/api/v1/auth/login' ? json({ accessToken: 'fixture-admin', user: { role: 'ADMIN', fullName: 'Admin test' } }) : undefined);
+    const fetcher = mockRoutes(caseData(), (path) => path === '/api/v1/auth/login' ? json({ accessToken: 'fixture-admin', refreshToken: 'fixture-refresh', expiresIn: 1800, refreshExpiresIn: 3600, user: { id: 'qa-owner', role: 'ADMIN', fullName: 'Admin test' } }) : path === '/api/v1/admin/access' ? json({ id: 'qa-owner', scope: 'OWNER' }) : undefined);
     render(<LiveReturnsPage />);
     await userEvent.type(screen.getByLabelText('Email ADMIN'), 'admin@example.test'); await userEvent.type(screen.getByLabelText('Mật khẩu'), 'Fixture1!');
     await userEvent.click(screen.getByRole('button', { name: 'Đăng nhập' })); await screen.findByRole('button', { name: 'Xem yêu cầu' });

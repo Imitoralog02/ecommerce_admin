@@ -1,4 +1,5 @@
-import { API_BASE_URL } from './catalog';
+import type { ReportDataScope } from '../components/admin/ReportScopeSelect';
+import { requestAdminLogin } from './adminSession';
 import { adminJson, jsonBody } from './adminHttp';
 
 export interface BackendOrder {
@@ -11,7 +12,7 @@ export interface BackendOrder {
 }
 export interface AdminOrder { userId: string; order: BackendOrder }
 export interface AdminOrdersPage { content: AdminOrder[]; page: number; totalElements: number; totalPages: number }
-export interface OrderSearch { page: number; keyword: string; status: BackendOrder['status'] | ''; customerId?: string; from?: string; to?: string; paymentType?: string; size?: number }
+export interface OrderSearch { dataScope?: ReportDataScope; page: number; keyword: string; status: BackendOrder['status'] | ''; customerId?: string; from?: string; to?: string; paymentType?: string; size?: number }
 export interface OrderSearchPage extends AdminOrdersPage {
   searchScope: 'ALL';
   summary: { total: number; needsAction: number; shipped: number; delivered: number; statusCounts?: Partial<Record<BackendOrder['status'], number>> };
@@ -20,21 +21,13 @@ export interface OrderEvent { eventId: string; sequence: number; fromStatus: str
 export interface CodReceipt { orderId: string; amountDue: number; amountCollected: number; currency: string; status: string; collectionReference: string | null; collectedBy: string | null; collectedAt: string | null; legacyUnverified: boolean }
 export interface FulfillmentUpdate { status: 'PROCESSING' | 'SHIPPED' | 'DELIVERED'; trackingNumber: string | null; estimatedDelivery: string | null; codCollection?: { amount: number; reference: string } }
 
-export async function loginAdmin(email: string, password: string, signal?: AbortSignal) {
-  let response: Response;
-  try { response = await fetch(`${API_BASE_URL}/auth/login`, jsonBody('POST', { email, password }, signal)); }
-  catch (error) { if (signal?.aborted) throw error; throw new Error('Không kết nối được API Gateway.', { cause: error }); }
-  if (!response.ok) { let message = `Đăng nhập thất bại (${response.status}).`; try { const data = await response.json() as { message?: string }; message = data.message ?? message; } catch { /* Keep fallback. */ } throw new Error(message); }
-  const auth = await response.json() as { accessToken: string; user: { role: string; fullName: string } };
-  if (auth.user.role !== 'ADMIN') throw new Error('Tài khoản này không có quyền ADMIN.');
-  return auth;
-}
+export const loginAdmin = requestAdminLogin;
 export const listAdminOrders = (token: string, page: number, signal?: AbortSignal) => adminJson<AdminOrdersPage>(token, `/admin/orders?page=${page}&size=20`, { signal });
 export async function searchAdminOrders(token: string, search: OrderSearch, signal?: AbortSignal) {
   const params = new URLSearchParams({ page: String(search.page), size: String(search.size ?? 20) });
   if (search.keyword.trim()) params.set('keyword', search.keyword.trim());
   if (search.status) params.set('status', search.status);
-  for (const key of ['customerId', 'from', 'to', 'paymentType'] as const) if (search[key]) params.set(key, search[key]!);
+  for (const key of ['customerId', 'from', 'to', 'paymentType', 'dataScope'] as const) if (search[key]) params.set(key, search[key]!);
   const result = await adminJson<OrderSearchPage>(token, `/admin/orders?${params}`, { signal });
   if (result.searchScope !== 'ALL' || !result.summary) throw new Error('Dịch vụ đơn hàng chưa hỗ trợ tìm kiếm toàn bộ dữ liệu. Cần cập nhật Order Service.');
   return result;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { adminJson } from '../api/adminHttp';
+import { bindAdminIdentity } from '../api/adminSession';
 import { useAdminSession } from '../hooks/useAdminSession';
 import { useAdmin } from '../context/adminStore';
 import { AdminAccessContext } from './AdminAccessContext';
@@ -16,7 +17,7 @@ export function AdminAccessProvider({ children }: { children: ReactNode }) {
     const controller = new AbortController();
     adminJson<{ id: string; scope: AdminScope }>(token, '/admin/access', { signal: controller.signal }).then(response => {
       if (!['OWNER', 'OPERATIONS', 'CATALOG', 'SUPPORT'].includes(response.scope)) throw new Error('Phạm vi quản trị chưa được hỗ trợ.');
-      if (!controller.signal.aborted) setResult({ token, ...response });
+      if (!controller.signal.aborted) { bindAdminIdentity(token, response.id, response.scope); setResult({ token, ...response }); }
     }).catch((error: unknown) => { if (!controller.signal.aborted) setResult({ token, error: error instanceof Error ? error : new Error('Không đọc được quyền quản trị.') }); });
     return () => controller.abort();
   }, [active, token, revision]);

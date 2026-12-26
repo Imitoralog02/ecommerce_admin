@@ -24,8 +24,9 @@ describe('dedicated NÉORA admin login', () => {
   it('authenticates using the existing API, enters live mode and returns to login on logout', async () => {
     localStorage.setItem('admin_data_mode', 'demo');
     const fetcher = vi.mocked(fetch).mockImplementation(async input => {
-      if (String(input).endsWith('/auth/login')) return json({ accessToken: 'qa-admin', user: { role: 'ADMIN', fullName: 'QA Admin' } });
+      if (String(input).endsWith('/auth/login')) return json({ accessToken: 'qa-admin', refreshToken: 'qa-refresh', expiresIn: 1800, refreshExpiresIn: 3600, user: { id: 'qa', role: 'ADMIN', fullName: 'QA Admin' } });
       if (String(input).endsWith('/admin/access')) return json({ id: 'qa', scope: 'OWNER' });
+      if (String(input).endsWith('/auth/logout')) return new Response(null, { status: 204 });
       throw new Error('Unexpected request');
     });
     render(<App />);

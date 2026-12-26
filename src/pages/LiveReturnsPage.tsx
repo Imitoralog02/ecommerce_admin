@@ -1,6 +1,8 @@
+import { ReportScopeSelect } from '../components/admin/ReportScopeSelect';
+import type { ReportDataScope } from '../components/admin/ReportScopeSelect';
 import { useCallback, useState } from 'react';
 import { AdminSignIn } from '../components/admin/AdminPage';
-import { clearAdminToken } from '../api/adminSession';
+import { logoutAdmin } from '../api/adminSession';
 import { listAdminReturns } from '../api/adminReturns';
 import { useAdminSession } from '../hooks/useAdminSession';
 import { useAdminResource } from '../hooks/useAdminResource';
@@ -8,8 +10,8 @@ import { formatDateTime } from '../utils/format';
 import { ReturnBadge, ReturnCaseDetail, ReturnError } from '../components/returns/ReturnCaseDetail';
 import './LiveReturnsPage.css';
 
-function ReturnList({ token, page, onSelect, onPage }: { token: string; page: number; onSelect: (id: string) => void; onPage: (page: number) => void }) {
-  const load = useCallback((signal: AbortSignal) => listAdminReturns(token, page, signal), [token, page]);
+function ReturnList({ token, page, onSelect, onPage, dataScope }: { dataScope:ReportDataScope; token: string; page: number; onSelect: (id: string) => void; onPage: (page: number) => void }) {
+  const load = useCallback((signal: AbortSignal) => listAdminReturns(token, page, signal,dataScope), [token, page,dataScope]);
   const { result, reload } = useAdminResource(load);
   if (result.state === 'loading') return <div className="card return-card" role="status">Đang tải yêu cầu đổi trả…</div>;
   if (result.state === 'error') return <ReturnError error={result.error} retry={reload} />;
@@ -31,11 +33,13 @@ function ReturnList({ token, page, onSelect, onPage }: { token: string; page: nu
 }
 function AuthenticatedReturns({ token }: { token: string }) {
   const [page, setPage] = useState(0);
+  const [dataScope,setDataScope]=useState<ReportDataScope>('BUSINESS');
   const [revision, setRevision] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   return <>
+    <ReportScopeSelect value={dataScope} onChange={value=>{setDataScope(value);setPage(0);setSelectedId(null);}}/>
     <div className="return-toolbar"><p>Yêu cầu thật từ app NÉORA, mới nhất trước.</p><button type="button" className="btn btn-secondary" onClick={() => setRevision(value => value + 1)}>Làm mới danh sách</button></div>
-    <ReturnList key={`${page}:${revision}`} token={token} page={page} onPage={setPage} onSelect={setSelectedId} />
+    <ReturnList dataScope={dataScope} key={`${page}:${revision}`} token={token} page={page} onPage={setPage} onSelect={setSelectedId} />
     {selectedId && <ReturnCaseDetail key={selectedId} token={token} id={selectedId} onClose={() => setSelectedId(null)} onChanged={() => setRevision(value => value + 1)} />}
   </>;
 }
@@ -43,7 +47,7 @@ function AuthenticatedReturns({ token }: { token: string }) {
 export function LiveReturnsPage() {
   const token = useAdminSession();
   return <div className="returns-page">
-    <div className="page-header"><div><h1 className="page-title">Đổi trả & Hoàn tiền</h1><p className="page-desc">Duyệt yêu cầu, kiểm tra minh chứng và theo dõi từng bước xử lý.</p></div>{token && <button type="button" className="btn btn-secondary" onClick={() => clearAdminToken(token)}>Đăng xuất quản trị</button>}</div>
+    <div className="page-header"><div><h1 className="page-title">Đổi trả & Hoàn tiền</h1><p className="page-desc">Duyệt yêu cầu, kiểm tra minh chứng và theo dõi từng bước xử lý.</p></div>{token && <button type="button" className="btn btn-secondary" onClick={() => { void logoutAdmin(token); }}>Đăng xuất quản trị</button>}</div>
     {token ? <AuthenticatedReturns key={token} token={token} /> : <AdminSignIn />}
   </div>;
 }

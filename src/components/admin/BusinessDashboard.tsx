@@ -1,3 +1,5 @@
+import { ReportScopeSelect } from './ReportScopeSelect';
+import type { ReportDataScope } from './ReportScopeSelect';
 import { useCallback, useContext, useState } from 'react';
 import { ArrowRight, BarChart3, RefreshCw, ShoppingBag, Users, Wallet } from 'lucide-react';
 import { AdminContext } from '../../context/adminStore';
@@ -23,15 +25,17 @@ const colors = ['#4f46e5','#10b981','#f59e0b','#8b5cf6','#3b82f6','#ec4899'];
 
 function Dashboard({ token, preset, section }: { token: string; preset: DateRangePreset; section: 'overview' | 'analytics' }) {
   const [range, setRange] = useState(() => reportDates(preset));
+  const [dataScope,setDataScope]=useState<ReportDataScope>('BUSINESS');
   const [metric, setMetric] = useState<'revenue' | 'orders'>('revenue');
   const navigation = useLiveNavigation();
   const load = useCallback(async (signal: AbortSignal) => {
     if (!range.from || !range.to || range.to < range.from) throw new Error('Chọn ngày bắt đầu và kết thúc hợp lệ.');
-    const [report, catalog, products, returns] = await Promise.all([getWorkspaceReport(token, range.from, range.to, signal), getCatalogMetrics(token, signal), listManagedProducts(token, signal), listAdminReturns(token, 0, signal)]);
+    const [report, catalog, products, returns] = await Promise.all([getWorkspaceReport(token, range.from, range.to, signal, dataScope), getCatalogMetrics(token, signal), listManagedProducts(token, signal), listAdminReturns(token, 0, signal, dataScope)]);
     return { report, catalog, products, returns, fetchedAt: new Date().toISOString() };
-  }, [token, range]);
+  }, [token, range, dataScope]);
   const { result, reload } = useAdminResource(load);
   return <>
+    <ReportScopeSelect value={dataScope} onChange={setDataScope}/>
     <div className="admin-toolbar"><div className="admin-inline"><label className="form-field">Từ ngày (UTC)<input className="input" type="date" value={range.from} onChange={event => setRange(value => ({ ...value, from: event.target.value }))} /></label><label className="form-field">Đến ngày (UTC)<input className="input" type="date" min={range.from} value={range.to} onChange={event => setRange(value => ({ ...value, to: event.target.value }))} /></label></div><div className="admin-inline"><button className="btn btn-secondary" onClick={reload}><RefreshCw size={15} aria-hidden="true" />Làm mới báo cáo</button>{result.state === 'ready' && <ExportButton filename="bao-cao-neora.csv" headers={['Ngày (UTC)','Số đơn','Giá trị đơn','COD đã thu']} load={async () => result.data.report.daily.map(day => [day.day,day.orders,day.ordered_value,day.collected])} />}</div></div>
     {result.state === 'loading' ? <p role="status">Đang tổng hợp báo cáo…</p> : result.state === 'error' ? <ResourceError error={result.error} reload={reload} /> : (() => {
       const { report, catalog, products, returns } = result.data;
@@ -55,7 +59,7 @@ function Dashboard({ token, preset, section }: { token: string; preset: DateRang
         <SectionCard title="Top sản phẩm bán chạy" description="Số lượng và tiền hàng từ các đơn tạo trong kỳ đã giao; không phải số tiền thu ròng."><div className="table-wrap"><table className="data-table"><thead><tr><th>Sản phẩm</th><th className="numeric">Đã giao</th><th className="numeric">Tiền hàng</th><th className="numeric">Khả dụng hiện tại</th></tr></thead><tbody>{report.products.slice(0,10).map(row => <tr key={row.product_id}><td><div className="workspace-identity"><ProductImage path={productMap.get(row.product_id)?.imagePath} title={row.title} /><div><strong>{row.title}</strong><div className="workspace-secondary">{productMap.get(row.product_id)?.pieceNumber ?? row.product_id}</div></div></div></td><td className="numeric">{row.units}</td><td className="numeric">{formatVND(row.item_value)}</td><td className="numeric">{stocks.get(row.product_id)?.available ?? '—'}</td></tr>)}</tbody></table>{!report.products.length && <EmptyResults title="Chưa có sản phẩm bán trong kỳ" description="Bảng sẽ cập nhật khi các đơn trong kỳ được giao." />}</div></SectionCard>
         {section === 'analytics' && <><div className="grid-2"><SectionCard title="Cơ cấu phương thức thanh toán" description="Theo các đơn tạo trong kỳ."><div className="card-body"><DonutBreakdownChart segments={report.payments.map((row,index) => ({ label: ['COD','CASH_ON_DELIVERY'].includes(row.payment_type) ? 'COD (Thu hộ)' : row.payment_type, value: row.count, color: colors[index % colors.length] }))} centerTitle="Phương thức" centerValue={String(report.payments.length)} /></div></SectionCard><SectionCard title="Tiền hàng theo ngành hàng" description="Chỉ các đơn tạo trong kỳ đã giao."><div className="card-body admin-list">{[...categories].sort((a,b) => b[1].value-a[1].value).map(([name,value],index) => <div key={name}><div className="live-kpi-meta"><strong>{name}</strong><span>{formatCompactVND(value.value)} · {value.units} sp</span></div><div className="live-progress-track"><span style={{ width: `${value.value/maxValue*100}%`, background: colors[index % colors.length] }} /></div></div>)}{!categories.size && <p>Chưa có số liệu ngành hàng trong kỳ.</p>}</div></SectionCard></div><SectionCard title="Khu vực nhận hàng" description="Nhóm theo phần cuối địa chỉ người nhận đã nhập; chưa phải mã tỉnh chuẩn hóa."><div className="table-wrap"><table className="data-table"><thead><tr><th>Khu vực</th><th className="numeric">Số đơn</th><th className="numeric">Giá trị đơn</th><th className="numeric">Tỉ trọng</th></tr></thead><tbody>{report.areas.map(row => <tr key={row.area}><td>{row.area}</td><td className="numeric">{row.orders}</td><td className="numeric">{formatVND(row.ordered_value)}</td><td className="numeric">{current.orders ? (row.orders/current.orders*100).toFixed(1) : '0'}%</td></tr>)}</tbody></table></div></SectionCard></>}
         <div className="workspace-secondary">Cập nhật {formatDateTime(result.data.fetchedAt)} · {products.filter(product => product.active).length} sản phẩm đang mở bán. Tiền hoàn và chứng từ đối soát ở phần dưới.</div>
-        <FinancialReport token={token} />
+        <FinancialReport token={token} dataScope={dataScope} />
       </>;
     })()}
   </>;

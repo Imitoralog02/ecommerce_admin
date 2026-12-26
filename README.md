@@ -5,6 +5,23 @@ khoản ADMIN hiện có. Sau đăng nhập, **API thật** dùng dữ liệu c�
 mẫu** giữ bản thiết kế VelaCart riêng trong trình duyệt. Không dùng dữ liệu mẫu
 để thay thế kết quả API lỗi.
 
+## Môi trường chạy
+
+Dev/staging/production có cấu hình API theo Vite mode, mặc định `/api/v1`.
+Build bằng `npm run build:staging` hoặc `npm run build:production`; triển khai
+nondev cần HTTPS và reverse proxy/API thực tế. Token được tách theo mode.
+Xem [URL API, file local và reverse proxy](docs/environments.md).
+
+## Phiên đăng nhập
+
+Admin tự rotate refresh token khi access gần hết hạn hoặc API trả401, giữ nguyên
+form đang nhập. Refresh không còn hợp lệ thì khóa workspace và yêu cầu login;
+cùng tài khoản/cùng quyền tiếp tục form, tài khoản khác bỏ nội dung cũ. Đăng
+xuất đóng workspace ngay và gọi API thu hồi refresh; nếu offline có nút thử lại.
+Token lưu theo tab, không lưu mật khẩu/body form. Access JWT cũ vẫn theo TTL
+backend; logout không thu hồi access tức thời hoặc đăng xuất thiết bị khác.
+Xem [hợp đồng phiên và kiểm chứng](docs/admin-session-lifecycle.md).
+
 ## Không gian quản trị
 
 - Tổng quan và phân tích: KPI, COD thực thu, so sánh kỳ trước, biểu đồ và báo cáo
@@ -36,8 +53,8 @@ không tự có nghĩa đã thu tiền. Phiếu in dùng đóng gói/giao nhận
 
 Chỉ tải nhiều trang khi người quản trị chủ động xuất CSV. Ảnh hỗ trợ/đổi trả
 giữ riêng tư. Tạo đơn, điều chỉnh kho và ghi điểm dùng mã yêu cầu chống lặp;
-receipt thành viên có thể khôi phục sau đóng/mở hồ sơ. Logout/401 tháo dữ liệu
-riêng tư và quay về login; không tự đăng nhập lại bằng thông tin lưu sẵn.
+receipt thành viên có thể khôi phục sau đóng/mở hồ sơ. Logout/đổi tài khoản tháo dữ liệu riêng tư;401 thử refresh một lần,
+reauth cùng actor/quyền giữ form trong tab, không lưu mật khẩu để tự login.
 
 Chi tiết: [phạm vi API](docs/api-coverage.md), [đồng bộ với bản mẫu](docs/demo-parity.md),
 [quản lý đổi trả](docs/returns-integration.md). Telemetry thiết bị/lượt truy cập,

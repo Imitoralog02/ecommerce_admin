@@ -25,3 +25,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Versioned public API defaults; secrets stay in ignored *.local files.
+!.env.development
+!.env.staging
+!.env.production

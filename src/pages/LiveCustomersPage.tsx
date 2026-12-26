@@ -1,3 +1,5 @@
+import { ReportScopeSelect } from '../components/admin/ReportScopeSelect';
+import type { ReportDataScope } from '../components/admin/ReportScopeSelect';
 import { useCallback, useState } from 'react';
 import { RefreshCw, UserRound } from 'lucide-react';
 import { platformGet, platformSave } from '../api/adminPlatform';
@@ -23,21 +25,23 @@ function Customers({ token }: { token: string }) {
   const navigation=useLiveNavigation();
   const target=navigation?.liveTarget?.page==='customers'?navigation.liveTarget.id:'';
   const [page, setPage] = useState(0), [query, setQuery] = useState(target), [keyword, setKeyword] = useState(target), [localSelected, setLocalSelected] = useState<Customer | null>(null);
+  const [dataScope,setDataScope]=useState<ReportDataScope>('BUSINESS');
   const [group,setGroup]=useState('ALL');
   const load = useCallback(async (signal: AbortSignal) => {
     const [customers, access] = await Promise.all([
-      platformGet<Directory>(token, `/admin/customers/directory?${new URLSearchParams({page:String(page),size:'20',keyword,group})}`, signal),
+      platformGet<Directory>(token, `/admin/customers/directory?${new URLSearchParams({page:String(page),size:'20',keyword,group,dataScope})}`, signal),
       platformGet<{ id: string; scope: string }>(token, '/admin/access', signal),
     ]);
     if(customers.searchScope!=='ALL')throw new Error('Cần cập nhật dịch vụ tài khoản để tìm trên toàn bộ khách hàng.');
-    const summaries=await getCustomerOrderSummaries(token,customers.customers.content.map(row=>row.id),signal).then(rows=>({rows,error:''})).catch(failure=>({rows:[],error:failure instanceof Error?failure.message:'Chưa đọc được lịch sử đơn.'}));
+    const summaries=await getCustomerOrderSummaries(token,customers.customers.content.map(row=>row.id),signal,dataScope).then(rows=>({rows,error:''})).catch(failure=>({rows:[],error:failure instanceof Error?failure.message:'Chưa đọc được lịch sử đơn.'}));
     return { ...customers, access, summaries };
-  }, [token, page, keyword,group]);
+  }, [token, page, keyword,group,dataScope]);
   const { result, reload } = useAdminResource(load);
   const selected=localSelected??(target&&result.state==='ready'?result.data.customers.content.find(row=>row.id===target)??null:null);
   const setSelected=(row:Customer|null)=>{setLocalSelected(row);navigation?.setLiveTarget(null);};
   const reset = () => { setPage(0); setQuery(''); setKeyword('');setGroup('ALL'); };
   return <>
+    <ReportScopeSelect value={dataScope} onChange={value=>{setDataScope(value);setPage(0);setSelected(null);}}/>
     {result.state === 'ready' && <WorkspaceMetrics items={[
       { label: keyword ? 'Kết quả tìm kiếm' : 'Tổng khách hàng', value: result.data.summary.total, hint: keyword ? `Theo từ khóa “${keyword}”` : 'Tài khoản đã đăng ký' },
       { label: 'Đang hoạt động', value: result.data.summary.active, hint: 'Toàn bộ kết quả tìm kiếm', tone: 'success' },
@@ -54,7 +58,7 @@ function Customers({ token }: { token: string }) {
         {selected && <Drawer open onClose={() => setSelected(null)} title="Hồ sơ khách hàng" subtitle={selected.full_name}>
           <div className="workspace-detail-summary"><span className="workspace-avatar"><UserRound size={24} aria-hidden="true" /></span><strong>{selected.full_name}</strong><Badge tone={selected.enabled ? 'success' : 'danger'} dot>{selected.enabled ? 'Hoạt động' : 'Đã khóa'}</Badge></div>
           <section className="workspace-detail-section"><h3>Thông tin liên hệ</h3><dl className="return-metadata"><div><dt>Email</dt><dd>{selected.email}</dd></div><div><dt>Số điện thoại</dt><dd>{selected.phone || 'Chưa có'}</dd></div><div><dt>Ngày đăng ký</dt><dd>{selected.created_at?formatDateTime(selected.created_at):'Chưa có thông tin'}</dd></div><div><dt>Mã khách hàng</dt><dd><RecordId value={selected.id} /></dd></div></dl></section>
-          <CustomerMembership token={token} id={selected.id} owner={result.data.access.scope==='OWNER'} changed={reload}/><CustomerHistory token={token} id={selected.id}/><section className="workspace-detail-section"><h3>Hồ sơ & ghi chú nội bộ</h3>{result.data.access.scope === 'OWNER' ? <RecordForm key={selected.id} fields={[{ name: 'fullName', label: 'Họ tên', value: selected.full_name, required: true, max: 100 }, { name: 'phone', label: 'Số điện thoại', value: selected.phone, max: 20 }, { name: 'note', label: 'Ghi chú nội bộ', type: 'textarea', value: selected.note }]} save={(data, signal) => platformSave(token, `/admin/customers/${encodeURIComponent(selected.id)}`, 'PUT', { fullName: formText(data, 'fullName'), phone: formText(data, 'phone'), note: formText(data, 'note') }, signal)} saved={() => { setSelected(null); reload(); }} /> : <p>Ghi chú: {selected.note || 'Chưa có'}. Chỉ chủ quản trị được sửa hồ sơ hoặc khóa tài khoản.</p>}</section>
+          <CustomerMembership token={token} id={selected.id} owner={result.data.access.scope==='OWNER'} changed={reload}/><CustomerHistory key={dataScope} dataScope={dataScope} token={token} id={selected.id}/><section className="workspace-detail-section"><h3>Hồ sơ & ghi chú nội bộ</h3>{result.data.access.scope === 'OWNER' ? <RecordForm key={selected.id} fields={[{ name: 'fullName', label: 'Họ tên', value: selected.full_name, required: true, max: 100 }, { name: 'phone', label: 'Số điện thoại', value: selected.phone, max: 20 }, { name: 'note', label: 'Ghi chú nội bộ', type: 'textarea', value: selected.note }]} save={(data, signal) => platformSave(token, `/admin/customers/${encodeURIComponent(selected.id)}`, 'PUT', { fullName: formText(data, 'fullName'), phone: formText(data, 'phone'), note: formText(data, 'note') }, signal)} saved={() => { setSelected(null); reload(); }} /> : <p>Ghi chú: {selected.note || 'Chưa có'}. Chỉ chủ quản trị được sửa hồ sơ hoặc khóa tài khoản.</p>}</section>
           {result.data.access.scope === 'OWNER' && <section className="workspace-detail-section"><h3>Quản lý truy cập</h3><ConfirmAction label={selected.enabled ? 'Khóa tài khoản' : 'Mở tài khoản'} explanation="Thay đổi quyền truy cập và thu hồi phiên hiện tại của khách hàng. Lịch sử đơn vẫn được giữ." action={signal => platformSave(token, `/admin/customers/${encodeURIComponent(selected.id)}/enabled`, 'PATCH', { enabled: !selected.enabled }, signal)} done={() => { setSelected(null); reload(); }} danger={selected.enabled} /></section>}
         </Drawer>}
       </>}

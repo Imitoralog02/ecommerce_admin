@@ -2,7 +2,170 @@
 
 Project: D:\app\srcvscode\ecommerce_admin (Git root; clean at start of this audit)
 
-## Active task: demo layout and functional parity
+## Latest task: Vite environment configuration completed
+
+User has no HTTPS staging/production endpoints or upload keystore; requested
+templates and setup instructions. Completed client/build configuration only;
+no deployment, production key generation, database changes or app install.
+Flutter uses APP_ENV/API_BASE_URL defines and dev/staging/production flavors.
+Dev preserves base package and refresh storage key; staging uses .staging.
+API/images share origin; nondev HTTPS/nonlocal and matching env required.
+Cleartext dev only, devRelease blocked, release has no debug signing fallback.
+Ignored key.properties/ANDROID_* secrets provide separate upload signing.
+Admin Vite modes validate API/page HTTPS, same-origin /api/v1 deployment default,
+server-only API_PROXY_TARGET, separate nondev session storage keys.
+
+Observed checks:435 Flutter tests/analyze,9 runner guard tests,138 admin tests,
+lint/TS/staging+production builds pass;13 Gradle env/URL/signing matrix checks.
+Real devDebug/stagingDebug and productionRelease builds pass. Temporary release
+certificate verified via apksigner, cleartext/package metadata checked; temporary
+key removed, artifact not installed or for distribution. QA debug build after
+release restores integration_test registry and normal dev APK hash. Standard
+Flutter CLI regenerates plugin registry; no SDK/generated source workaround.
+Normal emulator UID10213/all8 file digests unchanged; legacy APK untouched.
+No normal-app stop/uninstall/reinstall. Native business checkout not rerun.
+
+Canonical docs/environments.md, backend docs/environments-and-android-signing.md.
+Evidence backend ignored .local-runtime/environments, exact-file hash guards;
+unrelated dirty work preserved. No agents/commit/PR. clean-code-context absent,
+direct continuity rules followed. Remaining: actual HTTPS endpoints/upload key,
+staging device smoke, deployment/backend hardening/SMTP/ops/CI; iOS schemes and
+signing require macOS and are not covered by this Android verification.
+
+## Previous task: admin refresh, form recovery and server logout completed
+
+User requested expired-session handling while typing, refresh rotation and
+server logout. Existing Auth endpoints/algorithms/TTL unchanged; no migrations,
+JAR replacements or permission writes. Auth backend adds one isolated HTTP test.
+
+Admin sessionStorage holds access+refresh pair/expiry/actor+scope, no passwords
+or form body/localStorage. useAdminSession now yields a stable logical handle,
+not a raw Bearer: all private API calls go through adminHttp to resolve current
+access. Proactive30-second-early/focus/401 refresh is singleflight per epoch;
+rotate does not remount forms. Explicit401 retries once with original body/key;
+network/5xx/403 never auto-retry writes. Abort/stale epoch fencing prevents old
+responses, login completions or late rotated tokens from restoring old sessions.
+
+Invalid refresh blocks/hides/inerts workspace with reauth overlay; fields remain
+RAM-only. Same actor AND verified scope resume same handle; different actor/scope
+replaces workspace and drops private forms. Escape/Ctrl+K cannot close underlying
+editor. Legacy access-only sessions bind actor/scope through /admin/access and
+can reauth once to enable refresh; no stored legacy refresh can be recovered.
+Logout removes UI/request state immediately and revokes latest refresh, including
+late rotation; offline/unconfirmed revocations keep tab-scoped retry queue and
+explicit retry notice. Closing tab loses that queue; no false remote guarantee.
+
+Existing server logout contract is refresh-only: old access JWT retains its TTL,
+other devices unaffected. Do not claim immediate per-session access revocation.
+Reset/staff security-version protections unchanged. SessionStorage is not XSS-
+proof; BFF/cookie/CSP and per-device access revocation are separate future scope.
+
+Checks:131 admin React/API/workflow tests pass (26 new), TS/lint/build/diff pass;
+37 Auth tests pass/no skip on disposable PG, including HTTP rotated refresh
+logout/repeat/reject and other-device survival/accessTTL. Real product editor
+preserves unsaved name across reauth incl Escape; no auto-submit. Main Gateway
+QA CUSTOMER-only smoke login/rotate/logout/replay rejection/other-session/admin403
+passes; all account.users row hashes unchanged and all newly issued QA refreshes
+revoked.7healthUP/admin5173 HTTP200. No OWNER token access/login/logout or role
+changes; no authenticated OWNER visual claim. Production build has existing
+main chunk warning ~504kB, non-blocking. Flutter runtime untouched.
+
+Main changed paths: src/api/{adminSession,adminHttp,adminOrders}.ts,
+hooks/useAdminSession.ts, auth/AdminAccessProvider.tsx, App.tsx,
+components/admin/{AdminSignIn,AdminPage,AdminSessionBoundary}, LiveReturnsPage
+logout; tests/AdminSession.test.ts,AdminSessionUi.test.tsx and login fixtures.
+Receipt keys remain actor-scoped; no form PII draft persisted. Tab reload/close
+does not restore editor body; only prior receipt key recovery exists.
+
+Canonical docs/admin-session-lifecycle.md and backend counterpart. Evidence
+backend ignored .local-runtime/admin-session, exact-file SHA256 manifest/original
+backups. No agents/commit/PR. clean-code-context absent, direct continuity rules
+followed. Next remaining P2: release configs, backend hardening, SMTP, ops/CI.
+
+## Previous task: five P1 fixes completed
+
+User authorized all five P1 fixes, Auth first. Backend Auth now commits account
+and session atomically; password reset increments security_version and revokes
+refresh, with user-row locking before login/refresh to prevent reset races.
+Home uses real public catalog without waiting for session restoration or sending
+Bearer; failed reload retains only previously successful data. History stores
+up to50 real snapshots on device, revalidates catalog, tolerates offline data,
+removes hidden products, migrates old IDs and fences late responses after clear.
+
+Reports/order search/CRM use BUSINESS/QA/ALL, default BUSINESS. Additive AuthV9,
+OrderV8, CustomerV9 reporting.test_accounts classifies exactly two dedicated QA
+CUSTOMER accounts across3 DBs, not name patterns. BUSINESS2 orders/COD0 and
+QA4 orders/1 delivered/COD130000/refund100000 are current all-time totals;
+period filters still apply. All old evidence/financial/audit rows retained.
+
+Checks: Auth36+Order65+Customer62=163 backend tests/no skips, Flutter426 tests
+and analyze/debug APK pass, Admin105 tests and TS/lint/build pass. Fresh5-DB
+backup restored/verified, old66-table rows compared: no missing rows, all old
+account/business/money/stock/audit data unchanged. Only normal session changes.
+Auth8081/Order8084/Customer8086 deployed new JARs with guarded PID/start/hash;
+other4 processes retained. All7 UP, admin5173 proxy matches Gateway. CUSTOMER
+report403 and anonymous401 verified,33 public products, QA fixtures hidden.
+Normal APK install-r on emulator5554 preserves storage/session; native Home
+visible. No full native checkout rerun after P1, no physical/iOS test; no OWNER
+session extraction/reset. Main report totals verified SQL, controller/React
+contracts tested in isolation, not new live OWNER report visual acceptance.
+
+Canonical evidence: backend docs/p1-fixes.md and ignored .local-runtime/p1-fixes.
+No agents/commit/PR. No old runtime manifest reuse. clean-code-context skill
+absent at supplied paths; directly supplied continuity workflow followed.
+Next scope: remaining P2 release/operations work in backend prioritized-roadmap.
+
+Changed src/components/admin/ReportScopeSelect.tsx; api/adminOrders,
+adminWorkspace,adminReturns; admin/BusinessDashboard,FinancialReport,
+LiveOrdersPage,CustomerHistory,LiveCustomersPage,LiveReturnsPage; tests/ReportScope.
+Selectors forward same scope to COD/refund pairs, stats/history/paging and CSV.
+Preserve unrelated dirty changes; SHA256-guarded exact-file staging in backend
+.local-runtime/p1-fixes/admin-manifest.json. No admin auth lifecycle changes.
+
+## Previous task: four admin acceptance groups completed
+
+All4 requested groups now accepted on main. User performed staff writes in
+OWNER UI; automated checks used only existing QA other account credentials via
+Gateway8080, never OWNER tokens or database permission writes. Main sequence:
+CUSTOMER→SUPPORT→CATALOG→OPERATIONS→CUSTOMER. SUPPORT ticket/voucher allowed,
+staff/stock/banner/report/order-create denied; CATALOG stock/banner allowed,
+support/voucher/report/staff denied; OPERATIONS report allowed, stock write and
+support/catalog/staff denied. Prior ADMIN access tokens were still unexpired
+and immediately returned401 after each change/revoke, including remote service
+policies. Old CATALOG/OPERATIONS refresh tokens also returned401. Fresh CUSTOMER
+can read /me and public config; all7 representative admin routes return403.
+
+Post-revoke Auth backup restore comparison passed: same QA account enabled as
+CUSTOMER; only security_version(+4)/updated_at changed. All3 other accounts,
+including OWNER, exactly unchanged. Audit has exactly grant SUPPORT, change
+CATALOG, change OPERATIONS, revoke, all performed by active OWNER. Temporary
+reference DB removed by exact name/OID guard. No persistent QA admin access.
+
+Other3 groups verified earlier in this task remain complete: QA stock transfer2
+out/back (default9→7→9, QA0→2→0, held0); voucher100000→99000 and one sale90000,
+same-key retry/cancellation/paymentVOID/restored quota+stock/cart; QA banner
+draft→public HOME/9999→hidden; public config5→6→5 and original contacts restored.
+QA warehouse empty/inactive, voucher/sale off, product hidden,33 public products.
+Retain QA CANCELLED orders and immutable audit; no real payment/shipping/messages.
+
+Earlier checks in this same task:34 backend tests/no skips (31 PostgreSQL,3
+unit),101 React +TS/lint/build pass. This continuation adds actual main staff
+HTTP checks (44 detailed requests for change/revoke, plus SUPPORT), audit and
+restore verification; did not rerun those unchanged suites. No production
+source/API/migration/deployment change. Vite5173 had been restarted; backend7
+retained. Preserve normal Android app/AVD; no native rerun in this continuation.
+
+Fresh5-DB backup and66-table post-QA preservation/integrity checks are recorded
+in backend .local-runtime/admin-acceptance. New evidence: staff-results.json,
+staff-watch.log,staff-preservation-results.json. Private tokens/QA fixtures/dumps
+must never be printed/shared. Details: backend docs/admin-acceptance.md and
+frontend MAIN_ACCEPTANCE_REPORT.md. No agents/commit/PR/reset/seed. Required
+clean-code-context skill absent; supplied continuity workflow followed.
+
+No blocker for these4 groups. Further scope: physical phone/iOS/camera and
+separately agreed integrations; do not imply all business/domain features exist.
+
+## Previous task: demo layout and functional parity
 
 User requests that ALL live admin layouts/functions match the detailed demo.
 User answered the provider clarification: KEEP COD and manual shipping, plus
