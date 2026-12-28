@@ -38,9 +38,16 @@ branch protection. Không dùng pull_request_target để chạy code PR với q
 Nghiệm thu local trong bản sao không có dotenv: npm ci218 package,138 test/17
 file không skip/fail,3 Node report-guard tests, ESLint/TS và2 build đều đạt.
 Workflow qua actionlint1.7.12. Chunk chính hơn500kB là warning đã có; không đổi
-layout/logic ứng dụng để che warning trong công việc CI này. Chưa quan sát run
-GitHub-hosted; workflow bắt đầu hoạt động khi thay đổi được push lên repo.
+layout/logic ứng dụng để che warning trong công việc CI này. Workflow đã được push và hosted run đầu tiên đạt trên GitHub (xem bên dưới).
 
 Backend có workflow riêng với PostgreSQL/Redis và database UUID trên container
 riêng. CI admin không cần kết nối backend đang chạy. Device smoke/checkout thật,
 staging HTTPS và triển khai là các bước khác, không được suy ra từ unit tests.
+
+## Hosted run đã xác nhận
+
+Commit `5c50ac8` đã push lên main và [Admin CI run52295759543](https://github.com/Imitoralog02/ecommerce_admin/actions/runs/52295759543)
+đạt success. Job logs xác nhận138 tests/17 files,0skip/fail, ESLint/TS,
+staging+production builds và upload artifacts. Backend CI tương ứng cũng đạt.
+Không có lỗi chức năng cần sửa sau push. Link ghi nhận run đầu; xem tab Actions
+để biết trạng thái commit hiện tại. Commit/push không thay runtime/phiên local.

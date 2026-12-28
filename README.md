@@ -16,8 +16,7 @@ Xem [URL API, file local và reverse proxy](docs/environments.md).
 
 GitHub Actions chạy ESLint, TypeScript, Vitest và build staging/production trên
 push/PR/manual. Dùng Node24 và lockfile; test mock API, không dùng phiên hay dữ
-liệu cửa hàng. Xem [cách chạy và giới hạn](docs/ci.md). Workflow sẽ hoạt động khi
-các file được push lên repository admin.
+liệu cửa hàng. Xem [cách chạy và giới hạn](docs/ci.md). Workflow đã được push và nghiệm thu thành công trên GitHub Actions.
 ## Phiên đăng nhập
 
 Admin tự rotate refresh token khi access gần hết hạn hoặc API trả401, giữ nguyên

@@ -2,14 +2,22 @@
 
 Project: D:\app\srcvscode\ecommerce_admin (Git root; clean at start of this audit)
 
-## Current task: publish CI and verify hosted Actions
+## Latest task: CI pushed and hosted Actions verified
 
-User explicitly authorizes committing/pushing CI to admin/backend and fixing
-workflow failures. Admin main equals fetched origin/main; all current dirty
-paths are CI-only. No agents/runtime/dependency reinstall/browser actions.
-Previous local138 Vitest/3 Node guards/lint/TS/builds pass. Need actual hosted
-run for the pushed SHA before declaring Actions green. Standard Git credentials
-only, never print/store token. Backend evidence .local-runtime/ci-publish.
+User explicitly authorized CI commits/push to both repositories and fixes for
+failing workflows. Initial admin CI commit5c50ac84966b66d656848b5a9f1d749713495bae
+pushed main; GitHub Admin CI run52295759543 completed success on Ubuntu24.04:
+actual logs138 tests/17 files/0skip/fail, ESLint/TS and staging+production builds;
+report/build upload also passed. Backend674d00d/run52295758870 passed307 tests,
+Checkstyle/7JARs and owned-container cleanup. No functional fix was necessary.
+https://github.com/Imitoralog02/ecommerce_admin/actions/runs/52295759543
+Documentation follow-up records first hosted results; exact final pushed commit/
+run is in backend ignored .local-runtime/ci-publish/runs-final.json and final
+reply. Standard Git credential reused only in memory, no printed/stored tokens.
+No agents, deploy, local dependency install/build, browser/storage/API login or
+runtime restart during publication. Backend unrelated backup work excluded from
+CI commits. No account/branch/security setting changed. Prior no-push/no-hosted
+statements below are historical, superseded by current authorization/results.
 ## Latest task: admin CI implemented and locally verified
 
 User authorizes backend/admin CI with test/lint/build and isolated data, retaining
