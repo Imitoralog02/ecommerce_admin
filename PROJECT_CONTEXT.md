@@ -2,6 +2,50 @@
 
 Project: D:\app\srcvscode\ecommerce_admin (Git root; clean at start of this audit)
 
+## Current task: publish CI and verify hosted Actions
+
+User explicitly authorizes committing/pushing CI to admin/backend and fixing
+workflow failures. Admin main equals fetched origin/main; all current dirty
+paths are CI-only. No agents/runtime/dependency reinstall/browser actions.
+Previous local138 Vitest/3 Node guards/lint/TS/builds pass. Need actual hosted
+run for the pushed SHA before declaring Actions green. Standard Git credentials
+only, never print/store token. Backend evidence .local-runtime/ci-publish.
+## Latest task: admin CI implemented and locally verified
+
+User authorizes backend/admin CI with test/lint/build and isolated data, retaining
+current sessions. Separate admin Git root, clean at start; no agents/push/deploy.
+clean-code-context absent; supplied continuity workflow followed. New workflow
+.github/workflows/ci.yml, tools/ci{,-report,-report.test}.mjs, vite.ci.config.ts,
+vitest.ci.config.ts and tsconfig.ci.json; .gitignore adds .ci-reports/.ci-dist,
+README/docs/ci.md describe contract. No package.json/lock, runtime/session source,
+Vite dev config or backend URL/security changes; live browser untouched.
+
+Node24 + npm ci uses exact lockfile. Runner ESLint/TypeScript(app/test/CI config),
+Vitest default/JSON/JUnit reports, rejects zero/skip/todo/fail and incomplete
+assertions, allowOnly=false/passWithNoTests=false, staging+production builds.
+CI envDir=false ignores local dotenv, fixed /api/v1, existing fetch mocks/jsdom
+storage ensure no real API/login. SHA-pinned official checkout/node/artifact,
+contents read, no retained credential, push/PR/manual, cancel stale branch runs,
+7-day reports always and successful builds only. No deployment/secret needed.
+
+Actual local verification used filtered disposable source copy under backend
+.local-runtime/ci-admin-run (excluded all dotenv/.git/node_modules/runtime), npm
+ci installed218 packages,138 Vitest tests/17 files and3 Node report guards pass,
+ESLint/TS and staging+production builds pass. Actual checkout node_modules/Vite config were not reinstalled/restarted. Both workflow files pass checksum-verified official
+actionlint1.7.12. Existing main chunk505.53kB warning retained, not suppressed.
+Final source preservation verified in backend:68 tables stable, accounts/carts/
+5DB OIDs/.env and7 backend listener PIDs unchanged;1 natural refresh only (not
+revoked, valid successor), no old session removed. Port5173 was not listening at
+final read; initial availability was not captured, so do not claim Vite remains
+UP. No browser/storage actions or runtime restart were performed. Disposable npm
+checkout removed; CI source and reports retained. Backend default datasource/
+Redis also point to CI, mail/Kafka/internal URL fallbacks fail closed.
+Backend separately passes307 Java tests +Checkstyle/7JARs with fresh PG/Redis,
+no main DB. No GitHub-hosted run observed: files must be committed/pushed to each
+repo before Actions runs. Required branch checks are owner configuration, not
+automatically changed. Canonical admin docs/ci.md; backend docs/ci.md and ignored
+.local-runtime/ci-acceptance hold evidence. Final preservation/fixture cleanup is
+recorded in backend context; do not copy its private baselines into this project.
 ## Latest task: Vite environment configuration completed
 
 User has no HTTPS staging/production endpoints or upload keystore; requested

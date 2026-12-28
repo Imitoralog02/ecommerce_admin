@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": { "tsBuildInfoFile": "./.ci-reports/tsconfig.ci.tsbuildinfo" },
+  "include": ["vite.ci.config.ts", "vitest.ci.config.ts", "vitest.config.ts"]
+}

@@ -12,6 +12,12 @@ Build bằng `npm run build:staging` hoặc `npm run build:production`; triển 
 nondev cần HTTPS và reverse proxy/API thực tế. Token được tách theo mode.
 Xem [URL API, file local và reverse proxy](docs/environments.md).
 
+## CI
+
+GitHub Actions chạy ESLint, TypeScript, Vitest và build staging/production trên
+push/PR/manual. Dùng Node24 và lockfile; test mock API, không dùng phiên hay dữ
+liệu cửa hàng. Xem [cách chạy và giới hạn](docs/ci.md). Workflow sẽ hoạt động khi
+các file được push lên repository admin.
 ## Phiên đăng nhập
 
 Admin tự rotate refresh token khi access gần hết hạn hoặc API trả401, giữ nguyên
