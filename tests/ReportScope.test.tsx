@@ -45,4 +45,23 @@ describe('business and QA data isolation in admin',()=>{
   await userEvent.selectOptions(screen.getByLabelText('Phạm vi dữ liệu'),'ALL');
   await waitFor(()=>expect(fetcher.mock.calls.some(([p])=>String(p).includes('/directory?')&&String(p).includes('dataScope=ALL'))).toBe(true));
  });
+ it.each(['QA','ALL'])('keeps the selected %s customer scope in every CSV page',async scope=>{
+  vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>{});
+  const fetcher=vi.mocked(fetch).mockImplementation(async input=>{
+   const url=new URL(String(input),'http://localhost');
+   if(url.pathname.endsWith('/admin/access'))return json({id:'owner',scope:'OWNER'});
+   if(url.pathname.endsWith('/customer-summary'))return json([]);
+   const exporting=url.searchParams.get('size')==='100';
+   const second=url.searchParams.get('page')==='1';
+   return json({customers:{content:exporting?[{id:second?'second':'first',full_name:'Khách QA',email:'qa@example.test',phone:null,enabled:true,note:''}]:[],totalPages:exporting?2:0,totalElements:exporting?2:0},summary:{total:0,active:0,blocked:0,fresh:0,vip:0},searchScope:'ALL'});
+  });
+  setAdminToken('owner');render(<LiveCustomersPage/>);
+  await screen.findByText('Không có khách hàng phù hợp với từ khóa. Thử tìm theo tên hoặc email khác.');
+  await userEvent.selectOptions(screen.getByLabelText('Phạm vi dữ liệu'),scope);
+  await screen.findByText('Không có khách hàng phù hợp với từ khóa. Thử tìm theo tên hoặc email khác.');
+  await userEvent.click(screen.getByRole('button',{name:'Xuất CSV'}));
+  await screen.findByText('Đã xuất 2 dòng.');
+  const requests=fetcher.mock.calls.map(([input])=>new URL(String(input),'http://localhost')).filter(url=>url.searchParams.get('size')==='100');
+  expect(requests).toHaveLength(2);expect(requests.every(url=>url.searchParams.get('dataScope')===scope)).toBe(true);
+ });
 });

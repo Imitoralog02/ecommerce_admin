@@ -60,7 +60,7 @@ function Products({ token }: { token: string }) {
   return <><div className="admin-toolbar"><span className="workspace-eyebrow">DANH MỤC SẢN PHẨM</span><div className="admin-inline"><button className="btn btn-secondary" onClick={reload}><RefreshCw size={16} aria-hidden="true" />Tải lại</button><button className="btn btn-primary" onClick={() => setEditor({ id: null })}><Plus size={16} aria-hidden="true" />Tạo sản phẩm nháp</button></div></div>
     {result.state === 'loading' ? <p role="status">Đang tải sản phẩm…</p> : result.state === 'error' ? <ResourceError error={result.error} reload={reload} /> : <ProductsWorkspace token={token} products={result.data} edit={id => setEditor({ id })} images={setImages} reload={reload} />}
     <button className="btn btn-secondary" onClick={() => setArchiveView(value => !value)}>Thùng lưu trữ sản phẩm</button>{archiveView && <ArchivedProducts token={token} saved={reload} />}
-    <Modal open={images !== null} onClose={() => setImages(null)} title="Ảnh sản phẩm" large>{images && <CatalogImages key={images} token={token} productId={images} />}</Modal>
+    <Modal open={images !== null} onClose={() => setImages(null)} title="Ảnh sản phẩm" large>{images && <CatalogImages key={images} token={token} productId={images} onGallerySaved={reload} />}</Modal>
     <Modal open={activeEditor !== null} onClose={() => setEditor(null)} closeDisabled={locked} title={activeEditor?.id ? 'Sửa sản phẩm' : 'Tạo sản phẩm nháp'} large>{activeEditor && <ProductEditor key={activeEditor.id ?? 'new'} token={token} id={activeEditor.id} lock={setLocked} close={() => setEditor(null)} saved={() => { setLocked(false); setEditor(null); reload(); }} />}</Modal>
   </>;
 }
