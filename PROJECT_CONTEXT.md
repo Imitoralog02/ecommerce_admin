@@ -1,8 +1,8 @@
 # Admin project context
 
-Project: D:\app\srcvscode\ecommerce_admin (Git root; prior mock-removal work remains uncommitted)
+Project: D:\app\srcvscode\ecommerce_admin (Git root; API-only admin published)
 
-## Current task: browser QA accepted, scoped admin publication
+## Current task completed: browser QA and API-only admin published
 
 User explicitly authorizes separate QA browser acceptance then commit/push and
 exact GitHub CI, preserving main data and login. No agents. Skill unavailable
@@ -30,12 +30,29 @@ in docs/admin-browser-acceptance.md. Earlier audit report remains separate.
 
 Baseline after QA: normal app install/all persistent data,68business tables/cart,
 original sessions,.env,7main JVMs/health and existing Flutter APKs preserved.
-Native QA Chrome closed; owned servers/stack stopped. Pending: exact runtime
-cleanup proof, scoped3 commits (mock cleanup, regression fixes, docs), push main
-and verify exact hosted CI. Branch base ff66dcb; no force-push or overwrite of
-unrelated/new source. User's backend docs edits remain uncommitted/untouched.
-No main deployment/app install authorized. Authoritative next receipts here:
-backend ignored task path admin-commits.json, admin-runs/jobs and final.json.
+Native QA Chrome closed. All owned browser/backend ports, JVMs, containers,
+source/build/dependency copies, profile/downloads and credentials removed; no
+empty locked directories remain. Three scoped commits pushed to main:
+33193dc API-only cleanup, da9d79f regression fixes, a7ac93f acceptance docs.
+Admin CI52575610527 succeeded for exact a7ac93f5750161ce43637163d14292c2eb2219a2:
+actual logs150tests/21files,0skip/fail, lint/types/report guards, staging/production
+builds and report/artifact uploads all passed. No CI code fix required.
+
+Final read-only comparison after push preserves normal app/install/persistent
+files/wallets,68business tables/cart,.env,7main JVMs/health and canonical Flutter
+APKs. Every original server session retained;1 natural consumed_at update has
+active successor,2 new legitimate rows. No stale token restoration. Existing
+browser tabs/profile/storage never accessed. No main deployment/app restart or
+backend commit/push in this task; user's pending backend docs stay separate.
+
+This final handoff update is documentation-only. Exact final remote head and
+its hosted CI, original3 commits, preservation and cleanup receipts are under
+backend ignored .local-runtime/admin-api-only/current.txt, final.json and the
+admin-commits/admin-final-push/admin-runs/admin-jobs files. Reconcile those
+receipts when continuing; do not treat earlier CI as proof for a newer SHA.
+No remaining QA/deploy/publishing blocker. Next recommended separate task:
+account-scoped profile/notification preferences, then bounded catalog paging.
+Saved context grants no further push/deploy/security changes.
 ## Latest task: full real-data admin audit completed
 
 User requests auditing all admin screens/functions with actual backend data.
