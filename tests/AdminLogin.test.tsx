@@ -35,7 +35,8 @@ describe('dedicated NÉORA admin login', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
     await screen.findByText('Báo cáo đã xác thực');
     expect(screen.getByText('Quyền OWNER')).toBeTruthy();
-    expect(localStorage.getItem('admin_data_mode')).toBe('live');
+    expect(localStorage.getItem('admin_data_mode')).toBeNull();
+    expect(screen.queryByLabelText('Nguồn dữ liệu')).toBeNull();
     const [url, options] = fetcher.mock.calls[0];
     expect(url).toBe('/api/v1/auth/login');
     expect(JSON.parse(options?.body as string)).toEqual({ email: 'owner@example.test', password: 'Testing123!' });

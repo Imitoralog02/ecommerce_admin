@@ -26,8 +26,6 @@ interface NavEntry {
   id: NavPageId;
   label: string;
   icon: ReactNode;
-  badge?: number;
-  badgeSoft?: boolean;
 }
 
 export function Sidebar() {
@@ -41,21 +39,8 @@ export function Sidebar() {
     setSidebarCollapsed,
     mobileMenuOpen,
     setMobileMenuOpen,
-    orders,
-    products,
-    tickets,
-    reviews,
-    settings,
-    dataMode,
   } = useAdmin();
 
-  const pendingOrdersCount = orders.filter(
-    (o) => o.status === 'pending' || o.status === 'refund_requested'
-  ).length;
-  const lowStockCount = products.filter((p) => p.stock <= settings.lowStockThreshold).length;
-  const openSupportCount =
-    tickets.filter((t) => t.status !== 'resolved').length +
-    reviews.filter((r) => r.status === 'pending').length;
 
   const groups: { title: string; items: NavEntry[] }[] = [
     {
@@ -72,22 +57,18 @@ export function Sidebar() {
           id: 'orders',
           label: 'Đơn hàng & Vận chuyển',
           icon: <ShoppingBag size={18} />,
-          badge: dataMode === 'demo' ? pendingOrdersCount || undefined : undefined,
         },
         {
           id: 'products',
           label: 'Sản phẩm & Biến thể',
           icon: <Package size={18} />,
-          badge: dataMode === 'demo' ? products.length : undefined,
-          badgeSoft: true,
         },
-        ...(dataMode === 'live' ? [{ id: 'returns' as const, label: 'Đổi trả & Hoàn tiền', icon: <RotateCcw size={18} /> }] : []),
+        { id: 'returns', label: 'Đổi trả & Hoàn tiền', icon: <RotateCcw size={18} /> },
         { id: 'categories', label: 'Danh mục ngành hàng', icon: <FolderTree size={18} /> },
         {
           id: 'inventory',
           label: 'Quản lý Kho hàng',
           icon: <Boxes size={18} />,
-          badge: dataMode === 'demo' ? lowStockCount || undefined : undefined,
         },
       ],
     },
@@ -96,12 +77,11 @@ export function Sidebar() {
       items: [
         { id: 'customers', label: 'Khách hàng & CRM', icon: <Users size={18} /> },
         { id: 'promotions', label: 'Voucher & Flash Sale', icon: <TicketPercent size={18} /> },
-        { id: 'app_storefront', label: dataMode === 'live' ? 'Nội dung & Thông báo' : 'App Mobile & Push', icon: <Smartphone size={18} /> },
+        { id: 'app_storefront', label: 'Nội dung & Thông báo', icon: <Smartphone size={18} /> },
         {
           id: 'reviews_support',
           label: 'Đánh giá & CSKH',
           icon: <MessageSquareHeart size={18} />,
-          badge: dataMode === 'demo' ? openSupportCount || undefined : undefined,
         },
       ],
     },
@@ -133,11 +113,11 @@ export function Sidebar() {
       >
         <div className="sidebar-brand">
           <div className="brand-logo">
-            <div className="brand-mark">{dataMode === 'live' ? 'N' : 'V'}</div>
+            <div className="brand-mark">N</div>
             {!sidebarCollapsed && (
               <div className="brand-text-wrap">
-                <span className="brand-title">{dataMode === 'live' ? 'NÉORA Admin' : 'VelaCart Admin'}</span>
-                <span className="brand-sub">{dataMode === 'live' ? 'Không gian vận hành' : 'App Commerce Suite v4.8'}</span>
+                <span className="brand-title">NÉORA Admin</span>
+                <span className="brand-sub">Không gian vận hành</span>
               </div>
             )}
           </div>
@@ -164,7 +144,7 @@ export function Sidebar() {
         </div>
 
         <nav className="sidebar-nav" aria-label="Điều hướng quản trị">
-          {groups.map(group => ({ ...group, items: group.items.filter(item => dataMode !== 'live' || canOpenPage(access.scope, item.id)) })).filter(group => group.items.length > 0).map((grp) => (
+          {groups.map(group => ({ ...group, items: group.items.filter(item => canOpenPage(access.scope, item.id)) })).filter(group => group.items.length > 0).map((grp) => (
             <div key={grp.title}>
               {!sidebarCollapsed && <div className="nav-group-label">{grp.title}</div>}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -184,11 +164,6 @@ export function Sidebar() {
                       {!sidebarCollapsed && (
                         <>
                           <span className="nav-item-label">{item.label}</span>
-                          {item.badge !== undefined && (
-                            <span className={`nav-badge ${item.badgeSoft ? 'soft' : ''}`}>
-                              {item.badge}
-                            </span>
-                          )}
                         </>
                       )}
                     </button>
@@ -215,7 +190,7 @@ export function Sidebar() {
               flexShrink: 0,
             }}
           >
-            {dataMode === 'live' ? 'N' : 'TH'}
+            N
           </div>
           {!sidebarCollapsed && (
             <div style={{ minWidth: 0, flex: 1 }}>
@@ -228,9 +203,9 @@ export function Sidebar() {
                   textOverflow: 'ellipsis',
                 }}
               >
-                {dataMode === 'live' ? 'Quản trị NÉORA' : 'Trần Quang Huy'}
+                Quản trị NÉORA
               </div>
-              <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{dataMode === 'live' ? sessionLabel : 'Super Admin'}</div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{sessionLabel}</div>
             </div>
           )}
         </div>

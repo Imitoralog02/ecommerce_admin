@@ -22,7 +22,8 @@ async function openCase() { await userEvent.click(await screen.findByRole('butto
 function signedIn() { setAdminToken('fixture-admin'); render(<StrictMode><LiveReturnsPage /></StrictMode>); }
 
 describe('real return management page', () => {
-  it('opens the real returns menu and preserves the sample workspace when switching modes', async () => {
+  it('opens real returns and ignores retired sample-mode preferences', async () => {
+    localStorage.setItem('admin_data_mode', 'demo');
     const fetcher = vi.mocked(fetch).mockImplementation(async input => {
       const path = String(input);
       if (path.endsWith('/admin/access')) return json({ id: 'qa-owner', scope: 'OWNER' });
@@ -34,12 +35,12 @@ describe('real return management page', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Đổi trả & Hoàn tiền' }));
     await screen.findByText('Chưa có yêu cầu đổi trả.');
     expect(screen.queryByLabelText('Email ADMIN')).toBeNull();
-    const requestsBeforeSwitch = fetcher.mock.calls.filter(([path]) => String(path).includes('/admin/returns')).length;
-    expect(requestsBeforeSwitch).toBeGreaterThan(0);
-    await userEvent.selectOptions(screen.getByLabelText('Nguồn dữ liệu'), 'demo');
-    expect(screen.queryByRole('button', { name: 'Đổi trả & Hoàn tiền' })).toBeNull();
-    expect(screen.getByText('VelaCart Admin')).toBeTruthy();
-    expect(fetcher.mock.calls.filter(([path]) => String(path).includes('/admin/returns')).length).toBe(requestsBeforeSwitch);
+    expect(fetcher.mock.calls.some(([path]) => String(path).includes('/admin/returns'))).toBe(true);
+    expect(screen.getByRole('button', { name: 'Đổi trả & Hoàn tiền' })).toBeTruthy();
+    expect(screen.getByText('NÉORA Admin')).toBeTruthy();
+    expect(screen.queryByLabelText('Nguồn dữ liệu')).toBeNull();
+    expect(screen.queryByText('VelaCart Admin')).toBeNull();
+    expect(localStorage.getItem('admin_data_mode')).toBeNull();
   });
   it('logs in with ADMIN role then uses the stored token for list requests', async () => {
     const fetcher = mockRoutes(caseData(), (path) => path === '/api/v1/auth/login' ? json({ accessToken: 'fixture-admin', refreshToken: 'fixture-refresh', expiresIn: 1800, refreshExpiresIn: 3600, user: { id: 'qa-owner', role: 'ADMIN', fullName: 'Admin test' } }) : path === '/api/v1/admin/access' ? json({ id: 'qa-owner', scope: 'OWNER' }) : undefined);

@@ -9,7 +9,7 @@ export function StatCard({
   deltaPositive = true,
   icon,
   accentColor = '#4F46E5',
-  sparkline = [18, 24, 21, 32, 29, 41, 48],
+  sparkline = [],
 }: {
   title: string;
   value: string;
@@ -72,7 +72,7 @@ export function StatCard({
           )}
         </div>
 
-        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ flexShrink: 0 }}>
+        {sparkline.length > 0 && <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ flexShrink: 0 }}>
           <polyline
             fill="none"
             stroke={accentColor}
@@ -81,7 +81,7 @@ export function StatCard({
             strokeLinejoin="round"
             points={pts}
           />
-        </svg>
+        </svg>}
       </div>
 
       {delta && (

@@ -3,15 +3,14 @@ import type { ReactNode } from 'react';
 import { adminJson } from '../api/adminHttp';
 import { bindAdminIdentity } from '../api/adminSession';
 import { useAdminSession } from '../hooks/useAdminSession';
-import { useAdmin } from '../context/adminStore';
 import { AdminAccessContext } from './AdminAccessContext';
 import { hasPermission } from './adminPermissions';
 import type { AdminScope } from './adminPermissions';
 type Result = { token: string; scope: AdminScope; id: string } | { token: string; error: Error } | null;
 export function AdminAccessProvider({ children }: { children: ReactNode }) {
-  const token = useAdminSession(), { dataMode } = useAdmin();
+  const token = useAdminSession();
   const [result, setResult] = useState<Result>(null), [revision, setRevision] = useState(0);
-  const active = dataMode === 'live' && Boolean(token);
+  const active = Boolean(token);
   useEffect(() => {
     if (!active) return;
     const controller = new AbortController();
@@ -22,6 +21,6 @@ export function AdminAccessProvider({ children }: { children: ReactNode }) {
     return () => controller.abort();
   }, [active, token, revision]);
   const current = result?.token === token ? result : null;
-  const scope = active ? current && 'scope' in current ? current.scope : null : 'OWNER';
+  const scope = active && current && 'scope' in current ? current.scope : null;
   return <AdminAccessContext.Provider value={{ scope, actorId: active && current && 'id' in current ? current.id : '', loading: active && current === null, error: active && current && 'error' in current ? current.error : null, can: permission => hasPermission(scope, permission), retry: () => { setResult(null); setRevision(value => value + 1); } }}>{children}</AdminAccessContext.Provider>;
 }

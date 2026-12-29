@@ -23,7 +23,7 @@ export function RevenueOrdersChart({
   const plotH = height - padTop - padBottom;
 
   const primaryVals = data.map((d) => (metric === 'revenue' ? d.revenue : d.orders));
-  const prevVals = data.map((d) => (metric === 'revenue' ? d.prevRevenue : d.prevOrders ?? Math.round(d.orders * 0.82)));
+  const prevVals = data.map((d) => (metric === 'revenue' ? d.prevRevenue : d.prevOrders));
   const maxVal = Math.max(...primaryVals, ...prevVals, 1) * 1.12;
 
   const getX = (i: number) =>
@@ -44,11 +44,13 @@ export function RevenueOrdersChart({
   const yTicks = [0, 0.25, 0.5, 0.75, 1];
   const hoveredPoint = hoverIdx !== null ? data[hoverIdx] : null;
 
+  if (data.length === 0) return <p className="workspace-secondary">Chưa có dữ liệu biểu đồ trong kỳ.</p>;
+
   return (
     <div style={{ position: 'relative', width: '100%' }}>
       <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: 'auto', overflow: 'visible' }}>
         <defs>
-          <linearGradient id="velacartAreaGrad" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="neoraAreaGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="var(--brand)" stopOpacity="0.24" />
             <stop offset="100%" stopColor="var(--brand)" stopOpacity="0.01" />
           </linearGradient>
@@ -86,7 +88,7 @@ export function RevenueOrdersChart({
         })}
 
         {/* Area */}
-        <path d={areaPath} fill="url(#velacartAreaGrad)" />
+        <path d={areaPath} fill="url(#neoraAreaGrad)" />
 
         {/* Previous period dashed line */}
         <path
