@@ -1,7 +1,11 @@
 # Phạm vi API quản trị NÉORA
 
-Chế độ **API thật** gọi Gateway `/api/v1` bằng phiên ADMIN hiện tại. Chế độ dữ
-liệu mẫu vẫn phục vụ bản thiết kế riêng. Không dùng dữ liệu mẫu khi API lỗi.
+Admin chỉ gọi Gateway `/api/v1` bằng phiên ADMIN hiện tại. Chế độ mẫu và nguồn
+mock data đã được gỡ khỏi ứng dụng; API lỗi/rỗng hiển thị đúng trạng thái đó.
+localStorage mẫu cũ tự được gỡ khi mở ứng dụng; session và receipt được giữ lại.
+
+Đã kiểm tra 12 màn hình, các tab và 4 scope với backend/database độc lập:
+[báo cáo kiểm tra dữ liệu thật](admin-real-data-audit.md).
 
 | Màn hình | Đã nối API thật |
 | --- | --- |
@@ -71,6 +75,13 @@ Chi tiết/chứng từ/audit vẫn truy xuất được khi đủ quyền, khô
 Xem backend docs/p1-fixes.md và docs/admin-workspace-api.md.
 
 ## Kiểm chứng và runtime hiện tại
+
+Đợt gỡ mock data mới nhất chỉ sửa frontend: 144 ca React/18 file, ESLint,
+TypeScript và build staging/production đạt qua runner CI local, không skip/fail.
+Xác nhận bỏ công tắc mẫu, các màn hình/dữ liệu mẫu, số liệu tự sinh trong biểu
+đồ. Kiểm thử cleanup chứng minh giữ phiên đăng nhập, receipt, tùy chọn giao diện
+và các khóa không liên quan. Không sửa/gọi backend hoặc khởi động lại dịch vụ
+trong đợt này. Các bằng chứng backend/runtime dưới đây thuộc các đợt trước.
 
 Đợt phiên mới:131 React/workflow tests, TypeScript/ESLint/build đạt;37 Auth tests
 PostgreSQL cô lập không skip. Smoke main QA CUSTOMER login/refresh/logout và

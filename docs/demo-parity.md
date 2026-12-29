@@ -1,5 +1,8 @@
 # Đồng bộ màn hình thật với thiết kế dữ liệu mẫu
 
+Bản mẫu chỉ còn là tham chiếu thiết kế trong tài liệu này. Mã màn hình mẫu,
+mockData và công tắc nguồn dữ liệu đã bị gỡ; admin hiện chỉ dùng API thật.
+
 Mục tiêu: chuyển bố cục và các thao tác trong bản mẫu sang API thật, giữ NÉORA,
 phân quyền hiện có và dữ liệu cửa hàng. Người dùng đã chọn tiếp tục COD, vận
 chuyển thủ công và thông báo trong app; không tích hợp cổng tiền/nhà vận chuyển.

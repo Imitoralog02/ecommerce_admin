@@ -1,8 +1,124 @@
 # Admin project context
 
-Project: D:\app\srcvscode\ecommerce_admin (Git root; clean at start of this audit)
+Project: D:\app\srcvscode\ecommerce_admin (Git root; prior mock-removal work remains uncommitted)
 
-## Latest task: CI pushed and hosted Actions verified
+## Current task: browser QA accepted, scoped admin publication
+
+User explicitly authorizes separate QA browser acceptance then commit/push and
+exact GitHub CI, preserving main data and login. No agents. Skill unavailable
+at required paths; supplied continuity rules followed. Computer Use skill read;
+DOM browser connector unavailable, Sky operated own Chrome profile only.
+
+Task backend ignored pointer .local-runtime/admin-api-only/current.txt owner
+c517d040a8e34f0d95067fd30948c319. Prior dirty mock cleanup retained, plus concurrently
+completed real-data audit fixes/docs now preserved/reviewed: CSV dataScope,
+ProductImage URL reset, gallery parent reload, quick-navigation tab release.
+Snapshot refreshed and whole local CI rerun150tests/21files,0skip/fail, ESLint/TS,
+3 guards, staging+production and development QA builds passed.136 relevant
+source/test/config/tool files matched canonical hashes before publication.
+
+Real Chrome QA accepted retired-key removal without reading, theme migration,
+session/receipt/unrelated-key preservation, same-tab reload, public product
+identity from QA DB, all12 read pages, empty/503/retry, CRM BUSINESS/ALL/QA and
+actual2/1-row CSV files, API quick search. SUPPORT menu/settings respected API
+scope, CUSTOMER admin/access403, signed-out demo preference no bypass. Final
+snapshot browser confirms OWNER and both quick-nav tab fixes. No business write
+attempt (proxy read-only), no main security/permission change. Separate fixtures
+only (ports19780-19786/19880/19992/browser15173-15176); no main credential copied.
+Window/session interruptions and phase/raw evidence limits documented honestly
+in docs/admin-browser-acceptance.md. Earlier audit report remains separate.
+
+Baseline after QA: normal app install/all persistent data,68business tables/cart,
+original sessions,.env,7main JVMs/health and existing Flutter APKs preserved.
+Native QA Chrome closed; owned servers/stack stopped. Pending: exact runtime
+cleanup proof, scoped3 commits (mock cleanup, regression fixes, docs), push main
+and verify exact hosted CI. Branch base ff66dcb; no force-push or overwrite of
+unrelated/new source. User's backend docs edits remain uncommitted/untouched.
+No main deployment/app install authorized. Authoritative next receipts here:
+backend ignored task path admin-commits.json, admin-runs/jobs and final.json.
+## Latest task: full real-data admin audit completed
+
+User requests auditing all admin screens/functions with actual backend data.
+Preserve prior uncommitted mock-removal changes below, COD/manual delivery,
+main runtime DB/accounts/sessions/services. No agents/commit/push/deployment.
+Required clean-code-context file still absent; direct continuity rules followed.
+Fresh backend CI passes325 tests/74 suites/0skip/fail, Checkstyle and7 JARs.
+Final frontend CI passes150 tests/21 files/0skip/fail, ESLint, all TypeScript,
+3 report guards and staging/production builds. Main chunk298.75kB. Fixes:
+customer CSV now preserves dataScope across pages; ProductImage resets failed
+state on URL change; gallery save reloads parent product list/cover; explicit
+tab change clears quick-navigation target in promotions/storefront. Regression
+files: ReportScope, ProductImage, CatalogGallery, QuickNavigation. Both pinned
+tab cases failed before source fix and passed after.
+
+Ran7 fresh CI JARs18080-18086, owned tmpfs PG/Redis/Kafka, seeds disabled,
+generated credentials and no .env/main DB. Actual APIs verified category/product/
+variant/image/gallery, stock adjustment/idempotency/transfer, customer note/VIP/
+points, voucher quote/manual COD/inventory confirmation, fulfillment/receipt/
+timeline, review/reply/moderation, ticket/reply/status, return/refund cap, banner/
+storefront/campaign/inbox read, profile/staff/grants/denials/reports/audit.
+React App in jsdom with actual fetch (no mock API responses) passes8 integration
+cases:12 screens/all tabs, product edit and DB reread, order/return detail,
+OWNER/OPERATIONS/CATALOG/SUPPORT, quick navigation and global palette editor.
+Real global-search test uses size1 to prove hidden later-page row found with
+filtered totals/summary for orders, warehouse stock, matrix and customers.
+Harness needed corrected expected403/date-only ETA/report path/empty-body and
+selectors; no backend product bug found. Auth rate limiter correctly returned429;
+independent role fixture reset only registration counters in owned Redis namespace.
+
+Native Chrome confirms logged-in OWNER and34 real products/33published. Browser
+DOM connector unavailable; native tab shared with user. Initial unrelated-tab
+screenshot was automatically rejected, safe admin navigation succeeded. Full
+coverage above is React/jsdom+HTTP, not full native-browser visual E2E. Flutter
+assets/... images have no web assets in admin: honest placeholders, public
+catalog URLs supported. No production/external-provider validation.
+
+Stack fully cleaned: stdin closed, so verified exact parent/PID/JAR before
+stopping7 launcher/JVM pairs; Java wrapper exits caused benign cleanup race,
+then verified all audit ports closed and removed3 exact owner-labeled containers.
+Receipt .admin-audit.local/cleanup.json. Main5173/8080-8086 PIDs unchanged,7health
+UP. Source backend untouched; external backend PROJECT_CONTEXT/prioritized-
+roadmap edits appeared concurrently, leave alone (plus existing hs_err log).
+Evidence/scripts/logs remain ignored .admin-audit.local; fixture credentials
+are disposable and removed after shutdown. Report docs/admin-real-data-audit.md,
+README/api-coverage link it. Next: user review/reload; no deploy/push/blocker.
+
+## Previous task: remove runtime mock data completed
+
+User requests removing mock data from admin entirely. Started from clean Git
+root; repository now has newer session/QA/environment/CI work than the earlier
+demo-parity task. Preserve those features. clean-code-context remains absent at
+repository/Codex-home paths; supplied continuity workflow followed. No agents.
+
+Removed src/data/mockData.ts, all11 demo page components, demo CommandPalette,
+productArt/artPresets. AdminContext now contains presentation/navigation/theme/
+toast state only; removed sample records/actions/persistence and dataMode API.
+App routes only to live pages, Sidebar/Topbar use real UI/permission controls.
+AdminAccessProvider always checks authenticated scope (no demo bypass), returns
+null scope while signed out. Shared KPI/chart no longer invent sparkline or
+previous-order series; prevOrders required from report. Badge/types pruned to
+live uses. API adapters, QA/business scope, session refresh/form recovery and
+backend data unchanged.
+
+On app mount remove only legacy velacart_admin_state_v1/admin_data_mode keys;
+never read/deserialize those records. Migrate theme to neora_admin_theme while
+keeping prior preference; preserve all auth/receipt/session and unrelated keys.
+Updated affected login/returns tests, added ApiOnlyWorkspace regression tests
+for cleanup/preservation, stored-demo permissions, disabled storage, Ctrl+K and
+honest charts. All144 React tests across18 files pass (0skip/fail); full local
+node tools/ci.mjs passes ESLint, app/test/CI TypeScript,3 report guards, Vitest
+and staging+production builds. Main JS about298.75kB, down from prior505.53kB.
+Standard dist rebuilt successfully. Final marker audit covers87 source files and
+28 JS/HTML files in each dist/staging/production build,0 sample-data/selector/
+identity matches. No synthetic previous-order fallback remains; graph/KPI tests
+verify actual series and empty states. Git whitespace check passes.
+README/API coverage/returns/demo reference docs updated; historical evidence
+retained. No push, backend edits/API calls, login/browser storage operations,
+dependency install or runtime restart performed. Browser cleanup runs only on
+next app load. Results in ignored .ci-reports and .remove-mock.local.
+Next: user reloads admin to apply code and retire old sample storage. No blocker.
+
+## Previous task: CI pushed and hosted Actions verified
 
 User explicitly authorized CI commits/push to both repositories and fixes for
 failing workflows. Initial admin CI commit5c50ac84966b66d656848b5a9f1d749713495bae
@@ -18,6 +134,38 @@ No agents, deploy, local dependency install/build, browser/storage/API login or
 runtime restart during publication. Backend unrelated backup work excluded from
 CI commits. No account/branch/security setting changed. Prior no-push/no-hosted
 statements below are historical, superseded by current authorization/results.
+## Current task: isolated browser acceptance and publication
+
+User now explicitly authorizes browser QA of the API-only/mock-cleaned admin,
+then scoped commits/push and exact GitHub CI, retaining current data and login.
+This supersedes prior no-push notes below. No agents. clean-code-context absent
+at repo/home paths; direct continuity workflow followed. Computer Use skill
+read; Browser Use connection unavailable, use Sky with own Chrome profile.
+Do not touch existing browser tabs/auth/storage or normal Android app.
+
+Initial source captured under backend ignored .local-runtime/admin-api-only/
+current.txt.37 changed/untracked paths include mock cleanup plus2 related fixes:
+ProductImage resets failure when path changes; customer CSV includes selected
+QA/ALL dataScope on every page. Preserve all. Isolated source snapshot CI passed
+147 tests/19 files,0skip/fail, ESLint/TS,3 report guards and staging/production
+builds; separate development build for loopback browser QA also passed. Existing
+canonical dist/node_modules/Vite/session remain untouched by these builds.
+
+Browser QA uses own user-data-dir and four loopback origins for synthetic
+OWNER/SUPPORT/CUSTOMER/signed-out sessions. Auth/catalog/customer/order/Redis/
+Kafka data are empty-fixture resources only; first default QA port collision
+was refused without stopping another process. Current fixture uses19780-19786,
+19880/19992, browser15173-15176. Never grant/change real staff/security settings.
+Fixture permissions/records initialized by CLI only on owned QA DBs. Browser
+proxy blocks business mutations; only read pages/search/export/error recovery.
+Seed retired malformed prototype keys, old dark theme and session/receipt/
+unrelated sentinels on QA origin; verify only retired keys removed, never read.
+No main passwords or tokens copied into QA. Actual browser acceptance pending.
+
+Next: finish real browser cases, update acceptance docs, review exact source
+hashes, commit cleanup separately from2 fixes, push main and check exact CI.
+Capture read-only main preservation after and clean only task-owned resources.
+No main app update/backend rollout authorized in this task.
 ## Latest task: admin CI implemented and locally verified
 
 User authorizes backend/admin CI with test/lint/build and isolated data, retaining

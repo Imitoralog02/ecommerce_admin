@@ -1,9 +1,12 @@
 # NÉORA Admin
 
-React 19, TypeScript và Vite. Mở http://localhost:5173 và đăng nhập bằng tài
-khoản ADMIN hiện có. Sau đăng nhập, **API thật** dùng dữ liệu cửa hàng; **Dữ liệu
-mẫu** giữ bản thiết kế VelaCart riêng trong trình duyệt. Không dùng dữ liệu mẫu
-để thay thế kết quả API lỗi.
+React 19, TypeScript và Vite. Mở địa chỉ Vite và đăng nhập bằng tài khoản ADMIN
+hiện có. Admin chỉ dùng API cửa hàng, không còn chế độ dữ liệu mẫu hoặc kho dữ
+liệu giả trong trình duyệt. API trả rỗng/lỗi sẽ hiển thị trạng thái tương ứng.
+
+Lần mở tiếp theo tự gỡ hai khóa mẫu cũ `velacart_admin_state_v1` và
+`admin_data_mode`; giữ phiên đăng nhập và mã khôi phục biểu mẫu. Giao diện sáng/
+tối cũ được chuyển sang `neora_admin_theme`. Dữ liệu fixture chỉ dùng trong test.
 
 ## Môi trường chạy
 
@@ -74,6 +77,13 @@ Các lệnh kiểm tra: npm test, npm run lint, npm run build.
 Backend ở ../ecommerce_be; API workspace nằm trong Auth/Catalog/Order/Customer.
 Auth V8 chỉ thêm bảng thành viên và lịch sử, không chuyển đổi dữ liệu khách cũ.
 
-Đợt nâng cấp này: 101 ca React và 32 ca PostgreSQL tích hợp trên database thử
-nghiệm riêng. Kiểm tra ghi dữ liệu dùng fixture; không tạo đơn, nhập kho, cộng
-điểm hoặc gửi thông báo vào dữ liệu chính để nghiệm thu.
+Đợt gỡ mock data: 144 ca React trong18 file, ESLint, TypeScript và build staging/
+production qua runner CI local đều đạt, không skip/fail. Dữ liệu giả chỉ có ở
+fixture kiểm thử và không được đóng gói vào ứng dụng. Kiểm thử dùng fetch mock
+và storage jsdom riêng, không gọi API hay thay đổi dữ liệu cửa hàng.
+
+Đợt kiểm tra dữ liệu thật: 150 kiểm thử frontend, 325 kiểm thử backend và 8 ca
+React gọi HTTP thật đạt. Đã kiểm tra 12 màn hình và đủ 4 vai trò trên stack
+database độc lập. Xem [kết quả, các lỗi đã sửa và giới hạn](docs/admin-real-data-audit.md).
+
+Nghiệm thu trình duyệt QA sau dọn mock: [biên bản](docs/admin-browser-acceptance.md).

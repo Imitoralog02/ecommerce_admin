@@ -1,6 +1,6 @@
 # Quản trị đổi trả và ghi nhận hoàn tiền
 
-Mở **API thật → Đổi trả & Hoàn tiền**, đăng nhập bằng tài khoản ADMIN hiện có.
+Đăng nhập bằng tài khoản ADMIN hiện có rồi mở **Đổi trả & Hoàn tiền**.
 Đăng nhập tại mục Đơn hàng cũng dùng chung phiên với mục Đổi trả. Hết phiên thì
 đăng nhập lại; dữ liệu và ảnh đang mở được gỡ khỏi giao diện khi đăng xuất.
 
